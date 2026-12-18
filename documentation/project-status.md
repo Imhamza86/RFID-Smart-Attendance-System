@@ -1,12 +1,12 @@
 # Project Status
 
 > **Last reviewed:** 2026-12-18  
-> **Overall phase:** Engineering definition and requirements  
+> **Overall phase:** Engineering definition and interface design  
 > **Source of truth:** This repository
 
 ## Current snapshot
 
-The project is in its engineering-definition phase. The project concept and attendance policy have been documented. Hardware architecture is intentionally blocked until physical equipment is received and verified.
+The project concept, attendance policy, logical data model and device-to-backend API contract have been documented. Hardware architecture is intentionally blocked until physical equipment is received and verified. Firmware and backend implementation have not yet been claimed as complete.
 
 No claim is made that the prototype has been assembled, programmed, integrated or tested.
 
@@ -22,7 +22,7 @@ No claim is made that the prototype has been assembled, programmed, integrated o
 | Hardware architecture and circuit | Blocked / pending inspection | Diagram matches verified working hardware |
 | Firmware | Not verified as implemented | Build and device behavior demonstrated |
 | Apps Script backend | Not verified as implemented | Endpoint validation and data writes demonstrated |
-| Google Sheets data model | Proposed | Schema confirmed and tested |
+| Google Sheets logical data model | Defined | Create the sheet and verify schema during backend implementation |\n| ESP8266 ↔ Apps Script API contract | Defined | Implement endpoint/device client and pass contract tests |
 | End-to-end integration | Pending | Real device-to-sheet flow demonstrated |
 | Testing and evidence | Pending | Execute test cases and record results |
 | Project website | Planned | Content reviewed and site published or demonstrated locally |
