@@ -26,9 +26,11 @@ This register records decisions that shape the project. It distinguishes agreed 
 | DEC-011 | If OUT is not scanned, leave it unrecorded rather than inventing a timestamp. | Agreed | Preserves data integrity. |
 | DEC-012 | Use one reader; IN/OUT is inferred from scan order, not physical direction. | Agreed | Explicitly documents the limitation. |
 | DEC-013 | Keep hardware architecture and pin assignments pending until all equipment is received and inspected. | Agreed | Prevents inaccurate diagrams and unsafe assumptions. |
-| DEC-014 | Store IN and OUT events as separate attendance rows. | Proposed | Fits event-oriented logging; confirm during backend and spreadsheet design. |
-| DEC-015 | Use server-side locking and idempotency/duplicate protection. | Required design constraint | Prevents race conditions and duplicate writes; exact implementation remains open. |
+| DEC-014 | Store IN and OUT events as separate attendance rows in an append-only event log. | Agreed | Preserves a clear event history, supports auditing and reporting, and represents a missing OUT scan without fabricating a timestamp. |
+| DEC-015 | Use server-side locking and request idempotency for attendance writes. | Agreed design constraint | Prevents simultaneous requests and retries from creating conflicting or duplicate events. |
 | DEC-016 | Treat biometric verification, offline queueing, multi-reader direction sensing, dashboards, mobile apps and advanced analytics as future scope. | Agreed as future scope | Avoids presenting unbuilt enhancements as current features. |
+
+| DEC-017 | Use a Students registry sheet plus an append-only Attendance event sheet; store one row per accepted IN/OUT event. | Agreed | Separates identity data from attendance history and supports reliable reporting. See documentation/data-design.md. |
 
 ## Open decisions
 
@@ -38,8 +40,9 @@ This register records decisions that shape the project. It distinguishes agreed 
 | Exact RFID module and card/tag compatibility | Not verified | After equipment arrives |
 | Actual wiring, GPIO assignments and power requirements | Deliberately not finalized | After physical inspection and bench verification |
 | LED/buzzer module electrical characteristics | Not verified | After equipment arrives |
-| Final spreadsheet column names | Proposed schema only | Backend design |
-| Request authentication and idempotency format | Open | Backend implementation |
+| Final spreadsheet column names | Defined in documentation/data-design.md; implementation still pending | Backend implementation |
+| Request authentication format | Open | Backend implementation |
+| Exact request-ID generation and lock implementation | Design agreed; code not implemented | Backend implementation |
 | Cooldown duration and buzzer patterns | Open | Firmware implementation and testing |
 | Website hosting platform | Open | Website phase |
 | Repository license | Not selected | Confirm ownership and intended reuse with the team |
