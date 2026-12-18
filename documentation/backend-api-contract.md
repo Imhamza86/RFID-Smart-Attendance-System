@@ -113,7 +113,7 @@ Example rejection:
 }
 ```
 
-A repeated request ID must return the original outcome, including the original event ID and timestamp when an event was created. It must not append a second event.
+A retry using the same request ID for an already accepted event must return that event's original result, including its event ID and timestamp, without appending a second row. The Attendance sheet stores request IDs for accepted events, which is sufficient to prevent duplicate attendance writes. Rejected attempts do not create attendance events and may be re-evaluated if repeated; the device should not repeatedly submit a definitive rejection.
 
 ## 6. Backend processing order
 
@@ -123,7 +123,7 @@ For every request, the backend must:
 2. Validate the shared secret and registered device.
 3. Normalize and validate the UID string.
 4. Acquire a server-side script lock before the idempotency and attendance sequence checks.
-5. Check whether the request ID has already been processed. If so, return its original outcome.
+5. Check whether the request ID already appears on an accepted Attendance event. If so, reconstruct and return that event's original outcome.
 6. Find the UID in the Students sheet and confirm that the record is active.
 7. Determine the current institutional date and timestamp using the configured Apps Script project/spreadsheet timezone.
 8. Count the student's accepted attendance events for that date.
@@ -171,7 +171,7 @@ Do not return stack traces, secrets, spreadsheet identifiers or internal deploym
 - Same student with one IN event returns `RECORDED_OUT` and appends exactly one OUT row.
 - Same student with two events returns `DAILY_LIMIT_REACHED` and appends nothing.
 - Unknown and inactive cards are rejected without attendance rows.
-- Repeating an accepted request ID returns the original event result and does not append another row.
+- Repeating an accepted request ID returns the original event result and does not append another row.\n- Repeating a rejected request does not create an attendance event; the device treats the rejection as definitive and does not automatically retry it.
 - Two concurrent requests cannot create more than the allowed two events.
 - A timeout after a server-side write can be reconciled using the same request ID.
 - Device feedback never indicates success for a timeout, malformed response or server error.
