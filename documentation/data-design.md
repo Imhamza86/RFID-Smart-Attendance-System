@@ -84,7 +84,7 @@ The Apps Script backend must:
 7. Generate the event ID and authoritative timestamp on the server.
 8. Return a structured result so the device can distinguish success, rejection and an uncertain/failed request.
 
-The exact request authentication mechanism and implementation details remain open until backend development.
+Request fields, response codes, retry behavior and the prototype shared-secret approach are defined in [Backend API Contract](backend-api-contract.md). The shared secret is only basic prototype protection because it is extractable from device firmware.
 
 ## 7. Reporting interpretation
 
