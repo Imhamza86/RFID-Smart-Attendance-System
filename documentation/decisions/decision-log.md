@@ -41,8 +41,8 @@ This register records decisions that shape the project. It distinguishes agreed 
 | Actual wiring, GPIO assignments and power requirements | Deliberately not finalized | After physical inspection and bench verification |
 | LED/buzzer module electrical characteristics | Not verified | After equipment arrives |
 | Final spreadsheet column names | Defined in documentation/data-design.md; implementation still pending | Backend implementation |
-| Request authentication format | Open | Backend implementation |
-| Exact request-ID generation and lock implementation | Design agreed; code not implemented | Backend implementation |
+| Request authentication | Prototype shared secret in JSON request body; implementation and secret provisioning pending | Backend implementation |
+| Exact request-ID generation and lock implementation | Contract defined; code not implemented | Firmware/backend implementation |
 | Cooldown duration and buzzer patterns | Open | Firmware implementation and testing |
 | Website hosting platform | Open | Website phase |
 | Repository license | Not selected | Confirm ownership and intended reuse with the team |
