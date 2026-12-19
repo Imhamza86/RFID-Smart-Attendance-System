@@ -7,7 +7,7 @@
 
 1. Sign in to the Google account where the project spreadsheet should live.
 2. Open https://script.google.com/ and create a new project.
-3. Add the backend source files from this repository to the Apps Script project.
+3. Open [backend/Standalone.gs](https://github.com/Imhamza86/RFID-Smart-Attendance-System/blob/main/backend/Standalone.gs), copy its entire contents, and paste them into the Apps Script project's `Code.gs` file. This single-file bundle avoids creating each `.gs` file separately.
 4. In the editor, select `createAttendanceWorkspace` and click **Run**.
 5. Review the Google permission prompt and authorize the script.
 6. Open the execution log; the function returns the spreadsheet URL. The workbook ID is saved automatically in Script Properties.
