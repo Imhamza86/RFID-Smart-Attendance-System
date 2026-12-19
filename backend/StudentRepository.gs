@@ -8,8 +8,13 @@ function findStudentByUid_(spreadsheet, uid) {
   // Display values preserve identifiers such as student IDs with leading zeros.
   var rows = sheet.getRange(2, 1, lastRow - 1, STUDENT_HEADERS_.length).getDisplayValues();
   var matches = [];
+  var studentIdCounts = {};
 
   for (var i = 0; i < rows.length; i++) {
+    var rowStudentId = String(rows[i][1] == null ? "" : rows[i][1]).trim();
+    if (rowStudentId) {
+      studentIdCounts[rowStudentId] = (studentIdCounts[rowStudentId] || 0) + 1;
+    }
     var rowUid = normalizeUid_(rows[i][0]);
     if (rowUid === uid) {
       matches.push({
@@ -26,6 +31,11 @@ function findStudentByUid_(spreadsheet, uid) {
 
   var student = matches[0];
   if (!student.studentId || !student.studentName || !student.classDivision || student.active === null) {
+    return { status: "DATA_ERROR" };
+  }
+  // Student_ID must identify exactly one registry record; otherwise events
+  // from different cards could be combined into the same daily attendance.
+  if (studentIdCounts[student.studentId] !== 1) {
     return { status: "DATA_ERROR" };
   }
   if (!student.active) return { status: "INACTIVE" };
