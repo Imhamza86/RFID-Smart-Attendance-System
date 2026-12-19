@@ -1,104 +1,91 @@
-# System Requirements
+# System Requirements Specification
 
-> **Status:** Initial requirements baseline  
-> **Related document:** [Project Definition](project-definition.md)  
-> **Verification status:** Requirements are not evidence of implementation or testing.
+> **Document ID:** SRS-001  
+> **Status:** Initial baseline  
+> **Verification:** Requirements are targets, not evidence of implementation or test completion.
 
 ## 1. Purpose
-
-This document defines what the RFID attendance prototype is expected to do and the quality constraints it should satisfy. Requirement identifiers are stable references for implementation, review and testing.
+This specification defines the functional behavior and quality constraints for the RFID attendance prototype. Stable requirement IDs support design traceability, implementation review and test reporting.
 
 ## 2. Functional requirements
-
-| ID | Requirement | Priority | Verification approach |
-|---|---|---:|---|
-| FR-001 | The system shall read a supported RFID card/tag using the selected reader. | Must | Demonstration with compatible card |
-| FR-002 | The system shall distinguish registered active identifiers from unknown or inactive identifiers. | Must | Registered/unregistered card tests |
-| FR-003 | The first accepted scan for a registered card in an institutional day shall be classified as IN. | Must | First-scan test |
-| FR-004 | The second accepted scan for that card in the same day shall be classified as OUT. | Must | Second-scan test |
-| FR-005 | The third and subsequent scans for that card in the same day shall be rejected. | Must | Repeated-scan test |
-| FR-006 | Unknown or inactive cards shall not create attendance records. | Must | Negative validation test |
-| FR-007 | The device shall provide green LED feedback for a successfully accepted scan. | Must | Hardware observation |
-| FR-008 | The device shall provide red LED feedback for a rejected or invalid scan. | Must | Hardware observation |
-| FR-009 | The device shall provide buzzer feedback for scan outcomes according to the implemented feedback pattern. | Must | Hardware observation |
-| FR-010 | The controller shall communicate eligible attendance events to the configured web endpoint over Wi-Fi. | Must | Integration test |
-| FR-011 | The backend shall validate an incoming event before writing it to the attendance store. | Must | Endpoint tests |
-| FR-012 | The backend shall record accepted attendance events in Google Sheets. | Must | Spreadsheet inspection |
-| FR-013 | Attendance date and time shall be generated using the configured institutional/server timezone. | Must | Timestamp boundary tests |
-| FR-014 | The system shall prevent repeated requests from creating unintended duplicate events. | Must | Duplicate/replay test |
-| FR-015 | The device shall not indicate that an event was recorded when the endpoint request fails or its outcome is unknown. | Must | Network/server failure test |
-| FR-016 | If no OUT scan is received, the system shall leave OUT unrecorded rather than generate an assumed exit time. | Must | Missing-OUT scenario |
-| FR-017 | The daily scan state shall reset according to the configured institutional timezone. | Must | Midnight rollover test |
-| FR-018 | The system shall communicate a clear failure/rejection outcome where the implemented interface permits. | Should | Demonstration and review |
-| FR-019 | The project website shall explain the problem, objectives, design, contributions, implementation status, limitations and results. | Should | Website content review |
+| ID | Requirement | Priority | Verification method |
+|---|---|---|---|
+| FR-001 | The device shall read a UID from a supported RFID card/tag using the selected reader. | Must | Compatible-card test |
+| FR-002 | The backend shall distinguish registered active cards from unknown or inactive cards. | Must | Registry validation tests |
+| FR-003 | The first accepted scan for a student in an institutional day shall create an IN event. | Must | First-scan test |
+| FR-004 | The second accepted scan for that student/day shall create an OUT event. | Must | Second-scan test |
+| FR-005 | The third and subsequent scans for that student/day shall be rejected. | Must | Daily-limit test |
+| FR-006 | Unknown and inactive cards shall not create attendance events. | Must | Negative tests |
+| FR-007 | The device shall indicate a confirmed accepted event using the green LED. | Must | Hardware observation |
+| FR-008 | The device shall indicate a rejection or failure using the red LED. | Must | Hardware observation |
+| FR-009 | The device shall provide audible feedback for scan outcomes. | Must | Hardware observation |
+| FR-010 | The controller shall submit scan requests to the configured backend over Wi-Fi and HTTPS. | Must | Integration test |
+| FR-011 | The backend shall validate request fields, API version, device authorization and card status before writing. | Must | Endpoint tests |
+| FR-012 | The backend shall append accepted attendance events to Google Sheets. | Must | Sheet inspection |
+| FR-013 | The backend shall generate the authoritative attendance date and timestamp using the configured institutional timezone. | Must | Time-boundary tests |
+| FR-014 | Repeating an accepted request ID shall not create another attendance row. | Must | Idempotency test |
+| FR-015 | Concurrent requests shall not bypass the daily two-event rule. | Must | Concurrency test |
+| FR-016 | The device shall not indicate successful recording when a request fails or its result is unknown. | Must | Failure-injection test |
+| FR-017 | The device shall require card removal/new presentation before treating a held card as a new scan. | Must | Reader behavior test |
+| FR-018 | Missing OUT scans shall remain unrecorded; the system shall not fabricate an exit timestamp. | Must | Missing-OUT scenario |
+| FR-019 | Daily attendance state shall reset according to the configured backend timezone. | Must | Midnight rollover test |
+| FR-020 | The project website shall explain the problem, objectives, architecture, implementation status, limitations and verified results. | Should | Content review |
 
 ## 3. Non-functional requirements
-
-| ID | Quality attribute | Requirement | Verification approach |
+| ID | Attribute | Requirement | Verification method |
 |---|---|---|---|
-| NFR-001 | Reliability | A failed or uncertain network request must not be reported as a confirmed successful record. | Failure injection |
-| NFR-002 | Data integrity | Each accepted event must be associated with the correct registered student record. | Test dataset reconciliation |
-| NFR-003 | Consistency | The same attendance policy must be applied throughout the configured day. | Boundary and repeated-scan tests |
-| NFR-004 | Usability | LED and buzzer feedback should make accepted and rejected scans distinguishable. | User observation |
-| NFR-005 | Maintainability | Firmware, backend, website and documentation should be separated into understandable project areas. | Repository review |
-| NFR-006 | Reproducibility | Setup and test instructions should allow another team member to repeat the demonstration. | Independent setup review |
-| NFR-007 | Security | Wi-Fi passwords, deployment secrets, private student data and real card UID lists shall not be committed to the public repository. | Repository and secret scan |
-| NFR-008 | Transparency | Documentation shall distinguish proposed, implemented, tested and future features. | Documentation review |
-| NFR-009 | Portability | Required board package, libraries and configuration versions shall be documented once selected. | Build/setup review |
-| NFR-010 | Privacy | Public demonstrations shall use synthetic or anonymized student data. | Website and dataset review |
+| NFR-001 | Reliability | A failed or uncertain request shall never be shown as a confirmed successful write. | Failure-injection test |
+| NFR-002 | Data integrity | Each accepted event shall reference the correct registered student. | Dataset reconciliation |
+| NFR-003 | Consistency | The backend shall apply the same attendance policy throughout the configured institutional day. | Boundary tests |
+| NFR-004 | Usability | LED and buzzer patterns shall distinguish confirmed acceptance from rejection/failure. | User observation |
+| NFR-005 | Maintainability | Firmware, backend, website and documentation shall have clear responsibility boundaries. | Repository review |
+| NFR-006 | Reproducibility | Setup and test instructions shall allow a team member to repeat the demonstration. | Independent setup |
+| NFR-007 | Security | Secrets, private student data and real card UID lists shall not be committed to the public repository. | Repository/secret scan |
+| NFR-008 | Transparency | Documentation shall distinguish defined, implemented, tested and future functionality. | Documentation review |
+| NFR-009 | Portability | Selected board packages, libraries and configuration requirements shall be documented. | Build review |
+| NFR-010 | Privacy | Public demonstrations shall use synthetic or anonymized records. | Dataset/site review |
+| NFR-011 | Observability | Debug output shall support diagnosis without exposing credentials or unnecessary personal data. | Log review |
 
 ## 4. Data requirements
+The logical data model is defined in [Data Design](data-design.md).
 
-The proposed logical data model separates student registration from attendance events.
+### 4.1 Students registry
+- RFID_UID — normalized UID stored as text.
+- Student_ID — stable student identifier stored as text.
+- Student_Name — display name.
+- Class_Division — class/section grouping.
+- Active — Boolean authorization state.
 
-### 4.1 Student registry
+### 4.2 Attendance event log
+- Event_ID — backend-generated identifier.
+- Request_ID — device-generated idempotency key.
+- Student_ID, Student_Name, Class_Division — identity snapshot.
+- Attendance_Date, Event_Timestamp — backend-generated date/time.
+- Event_Type — IN or OUT.
+- Device_ID — source device identifier.
 
-| Field | Purpose | Notes |
-|---|---|---|
-| Card identifier | Maps a card to a student | Sensitive operational identifier; never publish real values |
-| Student identifier | Internal project/student reference | Use synthetic data in public examples |
-| Student name | Display/association field | Avoid publishing personal records |
-| Class / section | Optional grouping | Confirm institutional terminology |
-| Active status | Enables/disables registration | Inactive records must be rejected |
-
-The final column names and validation rules must be confirmed during backend implementation.
-
-### 4.2 Attendance event
-
-| Field | Purpose | Notes |
-|---|---|---|
-| Event identifier | Unique event reference | Format to be selected during implementation |
-| Student identifier | Links event to registry | Prefer a stable internal identifier |
-| Event type | IN or OUT | Derived from the agreed scan policy |
-| Event date | Institutional day | Server-side timezone |
-| Event timestamp | Time accepted by backend | Do not trust device time as authoritative |
-| Device identifier | Identifies source device | Useful if multi-device support is later added |
-| Processing status | Records processing outcome | Exact status vocabulary to be finalized |
-
-**Storage approach under consideration:** separate IN and OUT event rows in an attendance sheet. This is the current proposed model, to be confirmed when the Apps Script backend and sheet are implemented.
+Unknown, inactive and definitively rejected scans do not create attendance event rows.
 
 ## 5. Business rules
+1. Only a registered active card may create attendance events.
+2. The first accepted event per student/institutional day is IN.
+3. The second accepted event is OUT.
+4. Further events that day are rejected.
+5. The backend is authoritative for event type, date, timestamp and event ID.
+6. The same accepted request ID must resolve to the original event.
+7. Server-side locking must protect the attendance read-check-write sequence.
+8. A missing OUT remains missing.
+9. Device-side debounce/removal detection complements, but does not replace, server-side idempotency.
+10. A timeout or malformed response is not proof of failure or success; the same request ID must be used for safe reconciliation.
 
-- A registered active card may produce at most two accepted events per institutional day under the current policy.
-- The first accepted event is IN; the second is OUT.
-- A third or later scan is rejected.
-- Unknown or inactive identifiers are rejected.
-- The backend's configured timezone defines the attendance day.
-- The backend is the intended authority for event timestamps.
-- A failed or indeterminate request must not be represented as a confirmed attendance write.
-- Missing OUT data remains missing; no synthetic exit timestamp is permitted.
-- Duplicate protection must be enforced at the server/data layer, not only by a device-side delay.
+## 6. Constraints
+- One reader infers IN/OUT from scan order; it cannot verify physical direction.
+- UID-based identification is not clone-proof authentication.
+- Online recording depends on Wi-Fi, Apps Script and Google Sheets availability.
+- Offline queueing is outside the current baseline.
+- Hardware electrical design remains pending physical inspection.
 
-## 6. Constraints and quality boundaries
+## 7. Traceability and verification
+Use requirement IDs in implementation notes and test cases. A requirement is **implemented** only when corresponding code or hardware behavior exists. It is **verified** only when a recorded test demonstrates the expected result, with test environment and outcome documented.
 
-- One reader cannot determine physical travel direction. IN/OUT is inferred from scan order.
-- A card UID check is not equivalent to strong authentication. The project must not claim that UID-based validation prevents cloning.
-- Online recording depends on Wi-Fi, endpoint availability and spreadsheet service availability.
-- Offline queueing is not part of the current baseline unless separately approved and implemented.
-- Hardware-specific electrical requirements remain pending actual component inspection.
-
-## 7. Requirement traceability
-
-Implementation and verification work should reference these IDs. For example, third-scan rejection maps to FR-005, and failed-network handling maps to FR-015 and NFR-001.
-
-A requirement may be marked **implemented** only after corresponding code or hardware behavior exists. It may be marked **verified** only after a recorded test demonstrates the expected result.
+Related: [Project Definition](project-definition.md), [Attendance Workflow](attendance-workflow.md), [Data Design](data-design.md), [Backend API Contract](backend-api-contract.md), [Project Status](project-status.md).
