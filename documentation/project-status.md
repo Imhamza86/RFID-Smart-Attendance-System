@@ -49,7 +49,7 @@ The Apps Script project has **not** yet been deployed as a web app. No external 
 | Backend web-app deployment | Not deployed; deployment runbook and live test helper prepared | Deploy and verify HTTPS endpoint |
 | End-to-end integration | Pending | Device-to-sheet flow demonstrated |
 | Testing and evidence | Initial smoke-test report committed | Complete contract, hardware and acceptance evidence |
-| Project website | Planned | Reviewed and published/demonstrated |
+| Project website source | Implemented in docs/; responsive static site and Pages workflow committed | Publish through GitHub Pages and complete browser QA |\n| Project website deployment | Pending owner action | Enable GitHub Pages with GitHub Actions and verify published site |
 | Presentation and submission | Planned | Evidence and final materials reviewed |
 
 ## 4. Completed milestones
@@ -69,7 +69,7 @@ The Apps Script project has **not** yet been deployed as a web app. No external 
 - [x] Sheet initialization function completed without an execution error.
 - [x] Five backend smoke-test assertions passed.
 - [x] Smoke-test execution output and debugging history recorded in the repository.\n- [x] Live HTTPS endpoint test helper and deployment test plan prepared in the repository.
-- [x] Project README and collaboration guidance added.
+- [x] Project README and collaboration guidance added.\n- [x] Responsive static project website source added under docs/.\n- [x] GitHub Pages deployment workflow and website QA guide added.
 
 ## 5. Next milestones
 
@@ -81,7 +81,7 @@ The Apps Script project has **not** yet been deployed as a web app. No external 
 - [ ] Inspect hardware and verify the circuit against the received components.
 - [ ] Implement and compile firmware.
 - [ ] Demonstrate device-to-backend-to-Sheets integration.
-- [ ] Complete and publish the project website.
+- [ ] Enable GitHub Pages using GitHub Actions.\n- [ ] Verify the published site at desktop, tablet and mobile sizes; check navigation and links.
 - [ ] Review presentation and final submission evidence.
 - [ ] Verify team member names, roll numbers and GitHub handles before publishing them.
 
