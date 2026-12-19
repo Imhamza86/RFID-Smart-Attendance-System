@@ -1,7 +1,7 @@
 # Backend API Contract
 
 > **Contract version:** 1.0  
-> **Status:** Agreed interface baseline; implementation and deployment pending  
+> **Status:** Implemented source contract; deployment and runtime verification pending  
 > **Transport:** HTTPS POST  
 > **Payload:** JSON  
 > **Backend:** Google Apps Script web application
@@ -161,4 +161,4 @@ Do not return stack traces, secrets, spreadsheet IDs or internal deployment deta
 - Device feedback never indicates success for an uncertain or failed result.
 - Timestamps and daily boundaries follow the configured timezone.
 
-These are required tests, not completed test results.
+These are required tests, not completed test results. The committed modular backend and synchronized standalone bundle implement this contract; live conformance remains unverified until deployment and execution.
