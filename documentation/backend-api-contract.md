@@ -97,11 +97,11 @@ These values are illustrative only. The deployed backend generates actual identi
 | INACTIVE_CARD | Registered card is inactive | Rejection feedback; no write |
 | DAILY_LIMIT_REACHED | IN and OUT already recorded | Rejection feedback; no write |
 | INVALID_ATTENDANCE_STATE | Existing event sequence is inconsistent | Error feedback; investigate data |
-| DUPLICATE_REQUEST | Request ID already accepted | Return original stored event result |
+| (replayed accepted request) | A previously accepted Request_ID is received again | Return the original success response, including its original event ID, event type and timestamp; do not append another row |
 | SERVER_ERROR | Backend could not safely complete processing | No success; retry only with same ID when outcome is uncertain |
 | RESULT_UNCONFIRMED | Client cannot establish final result | Preserve ID and reconcile/retry safely |
 
-A repeated accepted request ID returns the original event ID, event type and timestamp without appending a second row. A definitive rejection does not trigger automatic device retries.
+A repeated accepted request ID returns the original success response code (RECORDED_IN or RECORDED_OUT), event ID, event type and timestamp without appending a second row. The current implementation does not emit a separate DUPLICATE_REQUEST code for accepted retries. A definitive rejection does not trigger automatic device retries.
 
 ## 7. Backend processing order
 1. Parse the JSON request safely.
