@@ -1,106 +1,97 @@
 # Attendance Workflow and Business Rules
 
-> **Status:** Agreed policy baseline  
-> **Implementation status:** Not yet verified  
-> **Timezone:** Institutional timezone to be configured and recorded during backend setup
+> **Policy status:** Agreed baseline  
+> **Implementation status:** Pending  
+> **Authority:** Backend and accepted events in the Attendance sheet
 
-## 1. Core rule
+## 1. Core attendance rule
+The prototype uses one RFID reader. For each registered active card, the backend evaluates accepted events within the configured institutional day:
 
-The prototype uses one RFID reader. For each registered active card, the accepted scan sequence within one institutional day is:
+1. No accepted event exists → record **IN**.
+2. Exactly one accepted event exists and it is **IN** → record **OUT**.
+3. Two accepted events already exist → reject further scans.
 
-1. First valid scan → **IN**
-2. Second valid scan → **OUT**
-3. Third and later scans → **REJECTED**
-
-The system infers IN and OUT from scan order. It does not independently sense whether a person is physically entering or leaving.
+The policy is based on scan order, not physical direction. A single reader cannot independently determine whether a person is entering or leaving.
 
 ## 2. Decision table
-
-| Card state | Accepted events already recorded today | Expected decision | Attendance event |
+| Registration state | Accepted events today | Result | Write |
 |---|---:|---|---|
-| Unknown | Any | Reject | None |
-| Inactive | Any | Reject | None |
-| Registered and active | 0 | Accept as IN | IN |
-| Registered and active | 1 | Accept as OUT | OUT |
-| Registered and active | 2 | Reject | None |
+| Unknown card | Any | Reject | None |
+| Inactive card | Any | Reject | None |
+| Active card | 0 | Accept as IN | One IN row |
+| Active card | 1, prior event IN | Accept as OUT | One OUT row |
+| Active card | 2 | Reject | None |
+| Active card | 1, unexpected event sequence | Reject and flag for investigation | None |
 
-The count is based on accepted server-side events, not merely on the number of times the reader has detected a card.
+## 3. Processing sequence
+1. The reader detects a card and reads its UID.
+2. Firmware applies presentation/removal detection to prevent one held card from generating repeated requests.
+3. Firmware normalizes the UID and creates a request ID for this physical presentation.
+4. Firmware sends the request to the backend.
+5. Backend validates request structure, version, device authorization and shared secret.
+6. Backend acquires a server-side lock.
+7. Backend checks whether the request ID already belongs to an accepted event. If so, it returns that original event.
+8. Backend looks up the UID in the Students registry and checks active status.
+9. Backend obtains the current date/time using the configured project timezone.
+10. Backend evaluates the student's accepted events for that date.
+11. Backend appends one IN or OUT event, or rejects the request.
+12. Backend returns a structured result.
+13. Firmware indicates success only for a confirmed accepted result.
+14. Backend lock is released.
 
-## 3. Event processing sequence
-
-1. Detect a card and read its identifier.
-2. Apply a short scan debounce/cooldown to avoid processing one continuous presentation multiple times. The reader firmware must require a card to be removed and presented again before treating it as a new scan. This avoids repeatedly counting a card held against the reader. A short debounce may be used as an additional firmware safeguard, but it must not replace server-side duplicate protection.
-3. Confirm that the card is registered and active.
-4. Send the event request to the configured backend.
-5. The backend determines the institutional date and timestamp.
-6. The backend checks existing accepted events for that card and date.
-7. If no accepted event exists, create IN.
-8. If exactly one accepted event exists and it is IN, create OUT.
-9. If two accepted events already exist, reject the scan.
-10. Return a clear result to the device.
-11. The device gives feedback that matches the returned result.
-
-The backend must be the authority for daily sequence decisions. A device-only counter is insufficient because it can reset, lose power or become inconsistent with stored records.
+See [Backend API Contract](backend-api-contract.md) and [Backend Architecture](backend-architecture.md).
 
 ## 4. Edge-case policy
-
 | Scenario | Required behavior |
 |---|---|
-| Unknown card | Reject; do not create an attendance event |
-| Inactive registered card | Reject; do not create an attendance event |
-| Third scan | Reject; do not create a third event |
-| Rapid repeated presentation | Apply a short device-side cooldown and server-side duplicate protection |
-| Wi-Fi unavailable | Do not claim that an online attendance record was created |
-| Endpoint error | Show failure/rejection feedback; do not show success |
-| Request timeout / uncertain response | Treat the outcome as unconfirmed; reconcile safely before retrying to avoid duplicate writes |
-| No exit scan | Leave OUT unrecorded; do not invent a timestamp |
-| Midnight boundary | Use the configured institutional timezone and backend date |
-| Duplicate simultaneous requests | Backend should serialize/check writes to prevent conflicting event creation |
-| Device restart | Reconstruct the day's scan state from backend records; do not rely solely on volatile device memory |
+| Unknown card | Reject; no attendance event |
+| Inactive card | Reject; no attendance event |
+| Third scan | Reject; no third event |
+| Card held against reader | Do not generate repeated independent scans |
+| Wi-Fi unavailable before submission | Do not claim attendance was recorded |
+| Endpoint error | Show failure feedback |
+| Timeout/uncertain result | Preserve request ID and reconcile/retry safely |
+| Malformed/unexpected response | Treat as unconfirmed; never show success |
+| No exit scan | Leave OUT unrecorded |
+| Midnight boundary | Use backend's configured institutional timezone |
+| Simultaneous requests | Serialize the critical read-check-write operation |
+| Device restart | Backend records remain authoritative; device must not reset daily attendance state |
 
 ## 5. Data representation
+Each accepted event is stored as a separate row in the append-only Attendance sheet. An IN row and an OUT row are not combined into one mutable record.
 
-The agreed logical representation is one row per accepted event:
+If an IN exists without an OUT, the OUT is absent. A reporting layer may display **OUT NOT RECORDED**, but must not create a synthetic exit timestamp. See [Data Design](data-design.md).
 
-| Example event | Event type | Timestamp |
-|---|---|---|
-| First accepted scan | IN | Backend-generated timestamp |
-| Second accepted scan | OUT | Backend-generated timestamp |
+## 6. Idempotency and concurrency
+Each distinct physical scan request receives a unique Request_ID. If the device cannot determine whether a request completed, it must retry with the same ID. It must not generate a new ID for the same uncertain scan.
 
-If a student has an IN event but no OUT event, the absence of an OUT row represents the missing exit scan. A reporting layer may display this as **OUT NOT RECORDED**. It must not fabricate an exit timestamp.
+The backend must check accepted request IDs and apply the daily attendance rule while holding a server-side lock. The lock must cover the check and append operation.
 
-The agreed sheet structure is documented in [Data Design](data-design.md).
+## 7. Device feedback semantics
+- **Green LED:** only after a confirmed RECORDED_IN or RECORDED_OUT response.
+- **Red LED:** known rejection, connection failure, malformed response or unconfirmed result.
+- **Buzzer:** audible pattern corresponding to the implemented outcome; exact patterns remain subject to hardware testing.
 
-## 6. Concurrency and idempotency
+A local card read or successful HTTP transport alone is not proof of a persisted attendance event.
 
-The backend must protect the read-check-write sequence. Two near-simultaneous requests must not both read the same prior count and create conflicting events. The implementation should use an appropriate server-side lock or equivalent atomic strategy.
-
-Each scan request must carry a unique request identifier generated by the device. The backend must recognize a retry with the same request identifier and return the original result rather than creating another event. The backend generates the permanent event identifier.
-
-## 7. User feedback semantics
-
-The green LED must only mean that the system has received a confirmed successful result for the attendance event. A card being read locally is not sufficient to indicate that the spreadsheet was updated.
-
-The red LED should indicate a rejected or failed operation. Buzzer patterns may distinguish outcomes, but the final patterns are an implementation detail to be tested.
-
-## 8. Known limitation
-
-Because there is only one reader, the system cannot confirm physical direction. A person who forgets to scan on exit will have no OUT event. This limitation must be explained in the project presentation and website.
+## 8. Known limitations
+- One reader cannot verify actual entry/exit direction.
+- A student must scan again when leaving.
+- Missing OUT scans remain unrecorded.
+- UID-only card identification can be copied or spoofed depending on card technology.
+- No offline event queue is included in the current baseline.
 
 ## 9. Verification scenarios
+Use synthetic student records and record actual outcomes separately:
+- First scan produces one IN event.
+- Second scan produces one OUT event.
+- Third scan is rejected.
+- Unknown and inactive cards produce no event.
+- Retry of an accepted request returns the original event without another row.
+- Concurrent requests preserve the daily limit.
+- Wi-Fi failure never produces green success feedback.
+- Timeout after a possible write is reconciled with the same request ID.
+- Missing OUT remains absent.
+- Daily reset follows the configured timezone.
 
-At minimum, test with synthetic student records:
-
-- Registered card: first scan accepted as IN.
-- Same card: second scan accepted as OUT.
-- Same card: third scan rejected.
-- Unknown card: rejected without a write.
-- Inactive card: rejected without a write.
-- Repeated request: no unintended duplicate row.
-- Network unavailable: no false success indication.
-- Timeout after server write: retry does not create an extra event.
-- Missing OUT: no fabricated exit time.
-- Institutional-day rollover: sequence resets on the correct timezone boundary.
-- Two simultaneous requests: backend preserves the two-event limit.
-
-Test results must be recorded separately; this document does not claim these tests have already passed.
+These are required tests, not completed test results.
