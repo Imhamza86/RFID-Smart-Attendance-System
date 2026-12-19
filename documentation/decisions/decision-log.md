@@ -1,52 +1,52 @@
 # Engineering Decision Log
 
-This register records decisions that shape the project. It distinguishes agreed policy from implementation choices that are still open.
+This register records material decisions and unresolved choices that affect the project. It is the change-control history for the engineering baseline.
 
 ## Status vocabulary
-
 - **Agreed** — accepted as the current project baseline.
 - **Proposed** — recommended but not yet approved.
-- **Pending verification** — cannot be finalized until hardware or implementation evidence is available.
-- **Superseded** — replaced by a later recorded decision.
+- **Pending verification** — requires physical or implementation evidence.
+- **Superseded** — replaced by a later decision; retained for traceability.
 
 ## Decision register
-
 | ID | Decision | Status | Rationale / consequence |
 |---|---|---|---|
 | DEC-001 | Build an RFID-based smart attendance academic prototype. | Agreed | Establishes the project's core purpose. |
-| DEC-002 | Use an ESP8266 NodeMCU-class controller. | Proposed / verify board | Confirm the exact board received before wiring and build configuration are frozen. |
-| DEC-003 | Use an RC522/MFRC522-compatible 13.56 MHz RFID reader. | Proposed / verify module | Confirm the actual module and card compatibility. |
-| DEC-004 | Use green LED, red LED and buzzer for feedback; no LCD in current scope. | Agreed | Keeps the user interface simple and aligned with the project plan. |
-| DEC-005 | Use Wi-Fi to send attendance events to a Google Apps Script endpoint. | Agreed direction | Provides a lightweight web integration path. |
-| DEC-006 | Store attendance events in Google Sheets. | Agreed direction | Provides simple, inspectable storage for an academic demonstration. |
-| DEC-007 | First accepted daily scan is IN; second is OUT; third and later scans are rejected. | Agreed | Defines deterministic attendance behavior for a single-reader prototype. |
-| DEC-008 | Unknown or inactive cards are rejected. | Agreed | Prevents unregistered identifiers from creating attendance events. |
-| DEC-009 | Use the institutional/server timezone for daily reset and authoritative timestamps. | Agreed | Avoids dependence on an incorrectly configured device clock. Exact timezone configuration must be recorded during backend setup. |
-| DEC-010 | Do not indicate successful online recording when the request fails or its result is uncertain. | Agreed | Avoids false attendance confirmation. |
-| DEC-011 | If OUT is not scanned, leave it unrecorded rather than inventing a timestamp. | Agreed | Preserves data integrity. |
-| DEC-012 | Use one reader; IN/OUT is inferred from scan order, not physical direction. | Agreed | Explicitly documents the limitation. |
-| DEC-013 | Keep hardware architecture and pin assignments pending until all equipment is received and inspected. | Agreed | Prevents inaccurate diagrams and unsafe assumptions. |
-| DEC-014 | Store IN and OUT events as separate attendance rows in an append-only event log. | Agreed | Preserves a clear event history, supports auditing and reporting, and represents a missing OUT scan without fabricating a timestamp. |
-| DEC-015 | Use server-side locking and request idempotency for attendance writes. | Agreed design constraint | Prevents simultaneous requests and retries from creating conflicting or duplicate events. |
-| DEC-016 | Treat biometric verification, offline queueing, multi-reader direction sensing, dashboards, mobile apps and advanced analytics as future scope. | Agreed as future scope | Avoids presenting unbuilt enhancements as current features. |
-
-| DEC-017 | Use a Students registry sheet plus an append-only Attendance event sheet; store one row per accepted IN/OUT event. | Agreed | Separates identity data from attendance history and supports reliable reporting. See documentation/data-design.md. |
+| DEC-002 | Use an ESP8266 NodeMCU-class controller. | Proposed; verify board | Confirm the exact received board before wiring and build configuration are frozen. |
+| DEC-003 | Use an RC522/MFRC522-compatible 13.56 MHz RFID reader. | Proposed; verify module | Confirm the actual module and card compatibility. |
+| DEC-004 | Use green LED, red LED and buzzer; no LCD in the current scope. | Agreed | Keeps feedback simple and aligned with the selected reference build. |
+| DEC-005 | Use Wi-Fi to send scan requests to a Google Apps Script web application. | Agreed | Preserves the reference project's core connectivity approach. |
+| DEC-006 | Store registration and attendance data in Google Sheets. | Agreed | Provides inspectable storage suitable for the academic prototype. |
+| DEC-007 | First accepted daily scan is IN; second is OUT; later scans are rejected. | Agreed | Defines deterministic single-reader attendance behavior. |
+| DEC-008 | Unknown and inactive cards are rejected. | Agreed | Prevents unregistered identifiers from creating attendance events. |
+| DEC-009 | Use backend institutional timezone for attendance date, timestamp and daily reset. | Agreed | Avoids reliance on an incorrectly configured device clock. |
+| DEC-010 | Never indicate successful recording when the result is failed or uncertain. | Agreed | Prevents false attendance confirmation. |
+| DEC-011 | If OUT is not scanned, leave it unrecorded. | Agreed | Preserves data integrity; no timestamp is fabricated. |
+| DEC-012 | Use one reader; infer IN/OUT from scan order rather than physical direction. | Agreed | Makes the prototype's directional limitation explicit. |
+| DEC-013 | Defer pin assignments and final circuit until physical equipment is inspected. | Agreed | Prevents unsafe or inaccurate hardware assumptions. |
+| DEC-014 | Store IN and OUT as separate rows in an append-only event log. | Agreed | Preserves event history and makes missing OUT visible. |
+| DEC-015 | Use server-side locking and request idempotency for attendance writes. | Agreed design constraint | Protects the read-check-write sequence and prevents duplicate accepted writes. |
+| DEC-016 | Treat biometric verification, offline queueing, multiple readers, dashboards, mobile apps and analytics as future scope. | Agreed | Keeps current claims aligned with the actual prototype scope. |
+| DEC-017 | Use a Students registry sheet and an Attendance event sheet. | Agreed | Separates registration data from accepted attendance history; see [Data Design](../data-design.md). |
+| DEC-018 | Use a versioned HTTPS POST JSON contract between device and backend. | Agreed | Defines a stable interface and structured success/rejection outcomes; see [Backend API Contract](../backend-api-contract.md). |
+| DEC-019 | Organize firmware into small responsibility-based Arduino-compatible modules. | Agreed design direction | Improves readability and maintainability without requiring a different development platform. |
+| DEC-020 | Keep backend attendance decisions and timestamps authoritative; device submits card/device/request identifiers only. | Agreed | Prevents device-side state or clock drift from corrupting attendance records. |
+| DEC-021 | Keep hardware pin mapping, exact libraries and electrical details pending component verification. | Agreed | Final implementation must match the actual board and modules. |
 
 ## Open decisions
-
-| Topic | Current position | When to resolve |
+| Topic | Current position | Resolution point |
 |---|---|---|
-| Exact controller board and USB-serial chip | Not verified | After equipment arrives |
-| Exact RFID module and card/tag compatibility | Not verified | After equipment arrives |
-| Actual wiring, GPIO assignments and power requirements | Deliberately not finalized | After physical inspection and bench verification |
-| LED/buzzer module electrical characteristics | Not verified | After equipment arrives |
-| Final spreadsheet column names | Defined in documentation/data-design.md; implementation still pending | Backend implementation |
-| Request authentication | Prototype shared secret in JSON request body; implementation and secret provisioning pending | Backend implementation |
-| Exact request-ID generation and lock implementation | Contract defined; code not implemented | Firmware/backend implementation |
-| Cooldown duration and buzzer patterns | Open | Firmware implementation and testing |
+| Exact controller and USB-serial variant | Not verified | Physical inspection |
+| Exact RFID module and compatible card type | Not verified | Physical inspection and reader test |
+| Actual wiring, GPIO and power design | Not finalized | Bench verification |
+| LED/buzzer electrical characteristics | Not verified | Component inspection |
+| Exact Arduino library versions | Not selected | Firmware implementation |
+| Request-ID boot-session generation | Design requirement defined; method pending | Firmware implementation and collision testing |
+| TLS trust configuration on selected ESP8266 core | Certificate validation must remain enabled; method pending | Firmware build/integration |
+| Apps Script deployment settings and timezone | Not configured/verified | Backend deployment |
+| Spreadsheet and script property provisioning | Not implemented | Backend implementation |
 | Website hosting platform | Open | Website phase |
-| Repository license | Not selected | Confirm ownership and intended reuse with the team |
+| Repository license | Not selected | Team ownership/reuse discussion |
 
 ## Change record
-
-Add a new row for every material decision. Do not silently rewrite a decision that has already informed implementation. If a decision changes, mark the previous row as superseded and record the replacement with its reason and date.
+Add a new decision for each material change. Do not silently rewrite a decision that has already informed implementation. If a decision changes, mark the old row **Superseded** and record the replacement, rationale and date.
