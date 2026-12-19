@@ -1,16 +1,18 @@
-# Local environment and secrets
+# Local secrets and environment configuration
 .env
 .env.*
 !.env.example
 secrets/
-*.pem
-*.key
+secrets.h
 credentials.json
 service-account*.json
+*.pem
+*.key
 
-# Arduino IDE / PlatformIO local artifacts
+# Arduino IDE / PlatformIO build artifacts
 .pio/
 build/
+.cache/
 *.elf
 *.hex
 *.bin
@@ -22,7 +24,7 @@ build/
 *.dll
 *.exe
 
-# Editor and operating-system files
+# Local editor and operating-system files
 .vscode/
 .idea/
 .DS_Store
@@ -34,3 +36,8 @@ Thumbs.db
 *.log
 tmp/
 temp/
+
+# Local test output / generated data
+coverage/
+test-results/
+*.local.csv
