@@ -237,13 +237,13 @@ This is an academic prototype, not a hardened production attendance platform.
 
 The repository owner retains overall project administration and merge control. Team members should be added as GitHub collaborators using their GitHub usernames.
 
-Recommended access model:
+Recommended access model for this personal-account repository:
 
-- **Repository owner:** Admin; manages settings, collaborators and the default branch.
-- **Project contributors:** Write; can create branches, push commits and open pull requests.
+- **Repository owner:** Retains owner-level control of settings, collaborators and the default branch.
+- **Project contributors:** GitHub grants collaborators pull/read and push/write access on a personal repository. They can create branches and pull requests, but they do not become repository owners.
 - **Review/merge control:** Keep the owner responsible for reviewing and merging changes into `main`.
 
-Do not grant Admin access when Write access is sufficient. Add the actual team names, roll numbers and GitHub handles only after the team confirms the details. See GitHub's [repository collaborator documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/inviting-collaborators-to-a-personal-repository).
+Do not share the owner account or credentials. Add the actual team names, roll numbers and GitHub handles only after the team confirms the details. If the team later needs more granular permission levels, consider moving the repository to a GitHub organization. See GitHub's [repository collaborator documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/inviting-collaborators-to-a-personal-repository).
 
 ## Contribution workflow
 
