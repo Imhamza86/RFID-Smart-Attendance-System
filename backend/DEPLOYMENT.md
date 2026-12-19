@@ -3,7 +3,20 @@
 > **Status:** Deployment instructions drafted; no backend has been deployed or live-tested.
 > **Platform:** Google Apps Script + Google Sheets
 
-## 1. Before deployment
+## 1. Create the project workbook in your Google account
+
+1. Sign in to the Google account where the project spreadsheet should live.
+2. Open https://script.google.com/ and create a new project.
+3. Add the backend source files from this repository to the Apps Script project.
+4. In the editor, select `createAttendanceWorkspace` and click **Run**.
+5. Review the Google permission prompt and authorize the script.
+6. Open the execution log; the function returns the spreadsheet URL. The workbook ID is saved automatically in Script Properties.
+
+The function creates the `Students` and `Attendance` tabs with the required headers and basic formatting. Running it again reuses the same workbook and does not clear existing rows. Keep spreadsheet sharing restricted. Add real student records directly in the private **Students** tab; never commit names, roll numbers, RFID UIDs, or attendance records to this public repository.
+
+**Students roster fields:** enter the roll number in `Student_ID`, the exact student name in `Student_Name`, and the class/division in `Class_Division`. Keep `RFID_UID` blank until each card is assigned. Set `Active` to TRUE only after the student's card UID and record have been verified. The backend will not accept a student record with missing required fields.
+
+## 2. Before deployment
 
 You need:
 - a Google account authorized to create Apps Script projects and Sheets;
