@@ -1,6 +1,6 @@
 # Backend Architecture
 
-> **Status:** Design baseline approved for implementation planning  
+> **Status:** Initial source implementation committed; deployment and runtime verification pending  
 > **Platform:** Google Apps Script web application + Google Sheets  
 > **API:** Version 1.0 HTTPS POST JSON  
 > **Implementation status:** Not yet implemented or deployed
@@ -52,7 +52,7 @@ backend/
 └── README.md
 ~~~
 
-The exact file split may be adapted to the team's deployment workflow, but responsibilities should remain separated. Private Script Properties and spreadsheet identifiers must not be stored in public source files.
+The maintained source is split into modular files under `backend/`. `backend/Standalone.gs` is the synchronized single-file deployment bundle for teams that prefer copying one file into the Apps Script editor. Do not paste both the modular files and the standalone bundle into the same Apps Script project, because that duplicates function definitions. Private Script Properties and spreadsheet identifiers must not be stored in public source files.
 
 ## 4. Module responsibilities
 | Module | Responsibility |
@@ -183,4 +183,4 @@ Before backend deployment is considered verified, test:
 - append persistence and response consistency;
 - no secret or internal details in returned errors.
 
-These are planned tests, not completed results.
+These are required tests, not completed results. The source implementation exists, but no deployment or runtime test is claimed until the test cases are executed against a controlled spreadsheet.
