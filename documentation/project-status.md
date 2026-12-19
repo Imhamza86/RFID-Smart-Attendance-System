@@ -1,7 +1,7 @@
 # Project Status
 
 > **Last reviewed:** 2026-12-19  
-> **Overall phase:** Backend smoke testing complete; web deployment and hardware integration next  
+> **Overall phase:** Backend smoke testing and dashboard production build complete; GitHub Pages enablement and hardware integration next  
 > **Status source:** This repository
 
 ## 1. Executive snapshot
@@ -10,7 +10,7 @@ The project scope, requirements, attendance policy, data model, API contract and
 
 A separate `BackendTest.gs` helper was used to exercise the Apps Script `doPost` handler with synthetic requests. **All five smoke-test assertions passed**: first scan records IN, same-Request-ID retry returns the original event without a duplicate, second scan records OUT, third scan is rejected, and unknown card is rejected. The execution completed without an error and generated two synthetic accepted attendance events. Full context, observed output, debugging history and remaining test gaps are recorded in the [Backend Smoke Test Report](backend-smoke-test-report.md).
 
-The Apps Script project has **not** yet been deployed as a web app. No external HTTPS endpoint or ESP8266-to-backend request has been tested. Physical hardware architecture remains pending actual component receipt and inspection.
+The Apps Script project has **not** yet been deployed as a web app. No external HTTPS endpoint or ESP8266-to-backend request has been tested. Physical hardware architecture remains pending actual component receipt and inspection. The React dashboard is now implemented under `web/`; GitHub Actions successfully installed dependencies and completed the TypeScript + Vite production build. Publishing is currently blocked because GitHub Pages has not yet been enabled/configured for Actions in repository settings.
 
 ## 2. Document map
 
@@ -49,7 +49,7 @@ The Apps Script project has **not** yet been deployed as a web app. No external 
 | Backend web-app deployment | Not deployed; deployment runbook and live test helper prepared | Deploy and verify HTTPS endpoint |
 | End-to-end integration | Pending | Device-to-sheet flow demonstrated |
 | Testing and evidence | Initial smoke-test report committed | Complete contract, hardware and acceptance evidence |
-| Project website source | Implemented in docs/; responsive static site and Pages workflow committed | Publish through GitHub Pages and complete browser QA |\n| Project website deployment | Pending owner action | Enable GitHub Pages with GitHub Actions and verify published site |
+| Project dashboard source | React + TypeScript dashboard implemented under web/; production build passed in GitHub Actions | Publish through GitHub Pages and complete browser QA |\n| Project website deployment | Blocked by repository Pages configuration | Enable GitHub Pages with GitHub Actions, rerun workflow and verify published site |
 | Presentation and submission | Planned | Evidence and final materials reviewed |
 
 ## 4. Completed milestones
@@ -69,7 +69,7 @@ The Apps Script project has **not** yet been deployed as a web app. No external 
 - [x] Sheet initialization function completed without an execution error.
 - [x] Five backend smoke-test assertions passed.
 - [x] Smoke-test execution output and debugging history recorded in the repository.\n- [x] Live HTTPS endpoint test helper and deployment test plan prepared in the repository.
-- [x] Project README and collaboration guidance added.\n- [x] Responsive static project website source added under docs/.\n- [x] GitHub Pages deployment workflow and website QA guide added.
+- [x] Project README and collaboration guidance added.\n- [x] Initial responsive project overview source retained under docs/.\n- [x] React + TypeScript dashboard added under web/ with six interactive views.\n- [x] GitHub Actions TypeScript check and Vite production build passed.\n- [x] GitHub Pages workflow updated to publish web/dist.\n- [x] Website deployment and QA guide updated for the dashboard.
 
 ## 5. Next milestones
 
@@ -81,7 +81,7 @@ The Apps Script project has **not** yet been deployed as a web app. No external 
 - [ ] Inspect hardware and verify the circuit against the received components.
 - [ ] Implement and compile firmware.
 - [ ] Demonstrate device-to-backend-to-Sheets integration.
-- [ ] Enable GitHub Pages using GitHub Actions.\n- [ ] Verify the published site at desktop, tablet and mobile sizes; check navigation and links.
+- [ ] Enable GitHub Pages using GitHub Actions in repository Settings → Pages.\n- [ ] Rerun the deployment workflow after Pages is enabled.\n- [ ] Verify the published dashboard at desktop, tablet and mobile sizes; check navigation and interactions.
 - [ ] Review presentation and final submission evidence.
 - [ ] Verify team member names, roll numbers and GitHub handles before publishing them.
 
