@@ -119,7 +119,7 @@ Deployment is a separate milestone and has not yet been completed.
 
 Google Apps Script ContentService responses can involve redirects to Google-hosted content URLs. During firmware integration, verify how the selected ESP8266 HTTP client handles redirects. Keep TLS certificate validation enabled; do not disable TLS checks to work around a transport issue.
 
-## 9. Live endpoint acceptance tests
+## 9. Prepared live endpoint test helper\n\nA complete helper is committed at [LiveEndpointTest.gs](LiveEndpointTest.gs), with the accompanying [Live Endpoint Test Plan](../documentation/live-endpoint-test-plan.md). It is designed to be added as a separate Apps Script file after deployment; it does not replace `Code.gs`. It reads the private `WEB_APP_URL` Script Property, reuses the existing private secret and spreadsheet properties, creates a unique synthetic student, and runs six assertions through the deployed HTTPS URL. It leaves two synthetic accepted events as evidence.\n\n## 10. Live endpoint acceptance tests
 
 After deployment, test from an external client using synthetic data and verify both the JSON response and the spreadsheet:
 
@@ -137,7 +137,7 @@ After deployment, test from an external client using synthetic data and verify b
 
 Record each test's date, request class (never the secret), expected result, observed result and evidence reference.
 
-## 10. Operational and security notes
+## 11. Operational and security notes
 
 - The backend derives attendance date and timestamp from the Apps Script server environment.
 - The device must parse the JSON `ok` and `code` fields; HTTP status alone is not sufficient.
