@@ -46,7 +46,7 @@ The Apps Script project has **not** yet been deployed as a web app. No external 
 | Backend source | Committed to repository and copied into Apps Script project | Source/deployment parity maintained |
 | Google Sheets workspace | Created; required headers visually verified | Controlled data handling and operational checks |
 | Backend smoke testing | **5/5 assertions passed** | Expand coverage to authorization, malformed requests, concurrency and timezone |
-| Backend web-app deployment | Not deployed | Deploy and verify HTTPS endpoint |
+| Backend web-app deployment | Not deployed; deployment runbook and live test helper prepared | Deploy and verify HTTPS endpoint |
 | End-to-end integration | Pending | Device-to-sheet flow demonstrated |
 | Testing and evidence | Initial smoke-test report committed | Complete contract, hardware and acceptance evidence |
 | Project website | Planned | Reviewed and published/demonstrated |
@@ -68,7 +68,7 @@ The Apps Script project has **not** yet been deployed as a web app. No external 
 - [x] Students and Attendance sheets created; headers visually checked.
 - [x] Sheet initialization function completed without an execution error.
 - [x] Five backend smoke-test assertions passed.
-- [x] Smoke-test execution output and debugging history recorded in the repository.
+- [x] Smoke-test execution output and debugging history recorded in the repository.\n- [x] Live HTTPS endpoint test helper and deployment test plan prepared in the repository.
 - [x] Project README and collaboration guidance added.
 
 ## 5. Next milestones
