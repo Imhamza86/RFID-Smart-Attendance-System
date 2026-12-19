@@ -1,54 +1,56 @@
 # Project Status
 
-> **Last reviewed:** 2026-12-18  
+> **Last reviewed:** 2026-12-19  
 > **Overall phase:** Engineering definition and interface design  
-> **Source of truth:** This repository
+> **Status source:** This repository
 
-## Current snapshot
+## 1. Current snapshot
+The project definition, attendance policy, requirements, logical data model and device/backend API contract are documented. The firmware architecture and backend architecture are now documented as design baselines. Physical hardware architecture remains blocked until the actual equipment is received and inspected.
 
-The project concept, attendance policy, logical data model and device-to-backend API contract have been documented. Hardware architecture is intentionally blocked until physical equipment is received and verified. Firmware and backend implementation have not yet been claimed as complete.
+No claim is made that the prototype has been assembled, firmware has been compiled, the Apps Script backend has been deployed, or end-to-end tests have passed.
 
-No claim is made that the prototype has been assembled, programmed, integrated or tested.
-
-## Workstream status
-
+## 2. Workstream status
 | Workstream | Status | Exit condition |
 |---|---|---|
-| Project concept and objectives | Defined | Team review and approval |
-| Attendance policy | Agreed baseline | Retain unless formally changed |
-| Functional/non-functional requirements | Initial baseline | Team review and traceability |
-| Equipment procurement | Awaiting inventory confirmation | Verify every item status |
-| Physical component inspection | Pending | Record models, labels and electrical requirements |
-| Hardware architecture and circuit | Blocked / pending inspection | Diagram matches verified working hardware |
-| Firmware | Not verified as implemented | Build and device behavior demonstrated |
-| Apps Script backend | Not verified as implemented | Endpoint validation and data writes demonstrated |
-| Google Sheets logical data model | Defined | Create the sheet and verify schema during backend implementation |\n| ESP8266 ↔ Apps Script API contract | Defined | Implement endpoint/device client and pass contract tests |
-| End-to-end integration | Pending | Real device-to-sheet flow demonstrated |
-| Testing and evidence | Pending | Execute test cases and record results |
-| Project website | Planned | Content reviewed and site published or demonstrated locally |
-| Presentation and submission package | Planned | Final evidence and approved documents assembled |
+| Project concept and scope | Defined | Team confirms baseline |
+| Attendance policy | Agreed | Changes recorded through decision log |
+| Requirements | Initial baseline | Review and traceability to tests |
+| Equipment procurement | Awaiting team confirmation | Actual item statuses recorded |
+| Physical component inspection | Pending | Models, markings and electrical requirements verified |
+| Hardware architecture and circuit | Blocked pending inspection | Diagram matches verified working hardware |
+| Firmware architecture | Defined | Review against reference and hardware constraints |
+| Firmware implementation | Not verified as implemented | Code builds and device behavior demonstrated |
+| Backend API contract | Defined | Implementation conforms to contract |
+| Backend architecture | Defined | Apps Script and Sheets implementation reviewed |
+| Backend implementation/deployment | Not verified as implemented | Endpoint tests and sheet writes demonstrated |
+| Data model | Defined | Sheets created and schema verified |
+| End-to-end integration | Pending | Device-to-sheet flow demonstrated |
+| Testing and evidence | Pending | Test cases executed and outcomes recorded |
+| Project website | Planned | Reviewed and published/demonstrated |
+| Presentation and submission | Planned | Evidence and final materials reviewed |
 
-## Milestones
-
-- [x] Repository created and made public.
-- [x] Initial project concept and attendance policy documented.
-- [x] Hardware architecture deferred until physical verification.
-- [ ] Team member names and roll numbers verified for official documentation.
-- [ ] Equipment inventory updated with actual Available / Ordered / Pending statuses.
-- [ ] Hardware received and inspected.
-- [ ] Hardware architecture and circuit documented from actual build.
+## 3. Milestones
+- [x] Public repository created.
+- [x] Project concept and scope baseline documented.
+- [x] Attendance workflow and business rules defined.
+- [x] Logical data model documented.
+- [x] Device/backend API contract documented.
+- [x] Firmware architecture documented.
+- [x] Backend architecture documented.
+- [ ] Team member names and roll numbers verified for official use.
+- [ ] Actual equipment status confirmed and inventory updated.
+- [ ] Hardware inspected and circuit verified.
 - [ ] Firmware implemented and compiled.
-- [ ] Backend and spreadsheet integration implemented.
-- [ ] End-to-end tests completed and recorded.
-- [ ] Project website completed.
-- [ ] Presentation and final submission package reviewed.
+- [ ] Apps Script backend and spreadsheet implemented.
+- [ ] Contract and integration tests executed.
+- [ ] Website completed.
+- [ ] Presentation and submission package reviewed.
 
-## Reporting rules
+## 4. Reporting rules
+- **Defined** means the design is documented.
+- **Implemented** means corresponding code or hardware behavior exists.
+- **Verified** means a documented test demonstrates the expected result.
+- **Blocked** must identify the dependency.
+- **Future scope** must not be presented as a current capability.
 
-- **Defined** does not mean implemented.
-- **Implemented** does not mean tested.
-- **Tested** must be supported by a test result and environment/context.
-- **Blocked** must name the dependency.
-- Future-scope items must not appear as current capabilities.
-
-Update this file when a meaningful project milestone changes.
+Update this document when a meaningful milestone changes. Record test evidence and implementation status rather than changing labels based on intention.
