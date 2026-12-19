@@ -270,3 +270,13 @@ Topics help people discover the repository. They are separate from the README ba
 ## License
 
 No open-source license has been selected yet. Until the team and repository owner choose one, all rights remain with the applicable copyright holders; do not assume the code is licensed for unrestricted reuse.
+
+
+## Dashboard website
+
+The repository includes a React + TypeScript dashboard in `web/`. It provides Overview, Live Attendance, Students, Reports, Devices and Settings views with responsive layouts and interactive preview controls.
+
+- [Dashboard source and local setup](web/README.md)
+- [Website deployment and QA guide](documentation/website-deployment.md)
+
+**Data status:** dashboard metrics, student rows, event history and device status are illustrative preview data. The frontend is not yet connected to the Apps Script endpoint or Google Sheets. The device shared secret and private backend configuration are not included in the browser application.

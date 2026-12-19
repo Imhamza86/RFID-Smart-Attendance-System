@@ -1,23 +1,19 @@
 name: Deploy project website
-
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
+      - "web/**"
       - "docs/**"
       - ".github/workflows/pages.yml"
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: github-pages
   cancel-in-progress: true
-
 jobs:
   deploy:
     environment:
@@ -27,15 +23,22 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
-      - name: Upload static site
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dashboard dependencies
+        working-directory: web
+        run: npm install
+      - name: Build dashboard
+        working-directory: web
+        run: npm run build
+      - name: Upload dashboard artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
-
+          path: web/dist
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
