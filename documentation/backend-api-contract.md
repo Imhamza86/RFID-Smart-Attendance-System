@@ -1,17 +1,20 @@
 # Backend API Contract
 
 > **Contract version:** 1.0  
-> **Status:** Implemented source contract; deployment and runtime verification pending  
+> **Status:** Implemented in Apps Script source; five core smoke-test scenarios passed  
+> **Deployment status:** Web app not yet deployed  
 > **Transport:** HTTPS POST  
 > **Payload:** JSON  
 > **Backend:** Google Apps Script web application
 
 ## 1. Purpose and authority
+
 This contract defines communication between the ESP8266 device and the Google Apps Script backend. The backend is authoritative for device authorization, card registration, attendance sequence, date/time, duplicate protection and event creation.
 
 A local card read or successful network transmission is not proof of attendance recording. The device indicates success only after receiving and parsing a confirmed success response.
 
 ## 2. Endpoint
+
 | Property | Value |
 |---|---|
 | Method | POST |
@@ -20,12 +23,13 @@ A local card read or successful network transmission is not proof of attendance 
 | Request | JSON object |
 | Response | JSON object |
 
-Do not commit the deployed endpoint URL, deployment identifier, spreadsheet ID or shared secret to public source control.
+The Apps Script project has not yet been deployed as a web app. Do not commit the future deployed endpoint URL, deployment identifier, spreadsheet ID or shared secret to public source control.
 
 ## 3. Request schema
+
 Example:
 
-~~~json
+```json
 {
   "apiVersion": "1.0",
   "apiKey": "DEVICE_SHARED_SECRET",
@@ -33,7 +37,7 @@ Example:
   "deviceId": "NODE01",
   "rfidUid": "A1B2C3D4"
 }
-~~~
+```
 
 | Field | Required | Type | Rules |
 |---|---|---|---|
@@ -46,6 +50,7 @@ Example:
 The device must not send Student_ID, Student_Name, Event_Type, Attendance_Date or authoritative timestamp. The backend derives those values from the registry and server clock.
 
 ## 4. Request ID lifecycle
+
 - Create a new ID for each distinct card presentation submitted as a new scan.
 - Include a device identifier, boot-session identifier and monotonically increasing per-session counter.
 - Preserve the same ID across retries and reconciliation of an uncertain request.
@@ -56,9 +61,10 @@ The device must not send Student_ID, Student_Name, Event_Type, Attendance_Date o
 The boot-session method must avoid collisions across restarts and be tested during firmware implementation. Persistence across sudden power loss is not claimed unless firmware explicitly implements and verifies pending-request recovery.
 
 ## 5. Success response
+
 First accepted scan:
 
-~~~json
+```json
 {
   "ok": true,
   "code": "RECORDED_IN",
@@ -68,11 +74,11 @@ First accepted scan:
   "eventType": "IN",
   "serverTimestamp": "2026-12-19T09:05:00+05:30"
 }
-~~~
+```
 
 Second accepted scan:
 
-~~~json
+```json
 {
   "ok": true,
   "code": "RECORDED_OUT",
@@ -82,11 +88,12 @@ Second accepted scan:
   "eventType": "OUT",
   "serverTimestamp": "2026-12-19T16:10:00+05:30"
 }
-~~~
+```
 
-These values are illustrative only. The deployed backend generates actual identifiers and timestamps.
+These values are illustrative only. The backend generates actual identifiers and timestamps.
 
 ## 6. Rejection and error codes
+
 | Code | Meaning | Device handling |
 |---|---|---|
 | INVALID_REQUEST | Missing or malformed field | Error feedback; no success |
@@ -97,13 +104,14 @@ These values are illustrative only. The deployed backend generates actual identi
 | INACTIVE_CARD | Registered card is inactive | Rejection feedback; no write |
 | DAILY_LIMIT_REACHED | IN and OUT already recorded | Rejection feedback; no write |
 | INVALID_ATTENDANCE_STATE | Existing event sequence is inconsistent | Error feedback; investigate data |
-| (replayed accepted request) | A previously accepted Request_ID is received again | Return the original success response, including its original event ID, event type and timestamp; do not append another row |
+| (replayed accepted request) | A previously accepted Request_ID is received again | Return the original success response; do not append another row |
 | SERVER_ERROR | Backend could not safely complete processing | No success; retry only with same ID when outcome is uncertain |
 | RESULT_UNCONFIRMED | Client cannot establish final result | Preserve ID and reconcile/retry safely |
 
 A repeated accepted request ID returns the original success response code (RECORDED_IN or RECORDED_OUT), event ID, event type and timestamp without appending a second row. The current implementation does not emit a separate DUPLICATE_REQUEST code for accepted retries. A definitive rejection does not trigger automatic device retries.
 
 ## 7. Backend processing order
+
 1. Parse the JSON request safely.
 2. Validate required fields, types, lengths and API version.
 3. Validate the shared secret and registered device.
@@ -121,6 +129,7 @@ A repeated accepted request ID returns the original success response code (RECOR
 The lock must cover idempotency lookup, daily event evaluation and append. See [Backend Architecture](backend-architecture.md).
 
 ## 8. Device response handling
+
 - ok=true and code RECORDED_IN or RECORDED_OUT: green LED and success buzzer.
 - Known rejection: red LED and rejection buzzer.
 - Network failure, invalid JSON, unexpected response or timeout: red/error feedback; never green.
@@ -130,9 +139,11 @@ The lock must cover idempotency lookup, daily event evaluation and append. See [
 Exact feedback timing and buzzer patterns remain firmware implementation details.
 
 ## 9. Time handling
-The backend is the sole source of attendance date and timestamp. Configure the Apps Script project timezone to the institution's selected timezone and verify it during deployment. Record the configured value in deployment documentation only when confirmed. The device clock is not authoritative.
+
+The backend is the sole source of attendance date and timestamp. The Apps Script project timezone has been checked as India Standard Time (Kolkata), corresponding to Asia/Kolkata. Recheck the timezone during deployment and verify it with an actual timestamp and day-boundary test. The device clock is not authoritative.
 
 ## 10. Security and deployment
+
 - Use HTTPS with certificate validation; never disable TLS checks as a workaround.
 - Store the prototype shared secret in Apps Script Script Properties and in local, ignored device configuration.
 - The shared secret embedded in device firmware can be extracted from a physical device. It is basic prototype protection, not strong device identity.
@@ -143,22 +154,33 @@ The backend is the sole source of attendance date and timestamp. Configure the A
 - UID-based RFID lookup is not clone-proof authentication.
 
 ## 11. Apps Script notes
+
 The web application entry point is doPost(e). It reads JSON from e.postData.contents, invokes validation and attendance services, then returns JSON through ContentService with the JSON MIME type.
 
 Apps Script web-app responses may not expose application-level rejection codes as distinct HTTP status codes. The ESP8266 client must inspect the JSON response's ok and code fields.
 
 Do not return stack traces, secrets, spreadsheet IDs or internal deployment details to the device.
 
-## 12. Acceptance tests
-- A valid registered card with no event today returns RECORDED_IN and appends one IN row.
-- A valid card with one prior IN returns RECORDED_OUT and appends one OUT row.
-- A card with two accepted events receives DAILY_LIMIT_REACHED and no row is appended.
-- Unknown and inactive cards are rejected without attendance rows.
-- Repeating an accepted Request_ID returns the original event and appends no row.
-- Concurrent requests cannot exceed the two-event daily limit.
-- A timeout after a possible write can be reconciled with the same Request_ID.
-- Malformed requests and unauthorized devices are rejected.
-- Device feedback never indicates success for an uncertain or failed result.
-- Timestamps and daily boundaries follow the configured timezone.
+## 12. Acceptance tests and current evidence
 
-These are required tests, not completed test results. The committed modular backend and synchronized standalone bundle implement this contract; live conformance remains unverified until deployment and execution.
+The following five core smoke scenarios were executed successfully in the Apps Script editor on 19 December 2026:
+
+- a valid registered card with no event today returns RECORDED_IN;
+- repeating the exact same Request_ID returns the original event and does not append another row;
+- a new Request_ID for the same student records RECORDED_OUT;
+- a third new Request_ID is rejected with DAILY_LIMIT_REACHED;
+- an unknown card is rejected with UNKNOWN_CARD.
+
+**Observed result: 5/5 assertions passed.** The test called `doPost` directly with a simulated event object; it did not call a deployed HTTPS URL.
+
+The following acceptance tests remain outstanding:
+- inactive card rejection;
+- malformed requests and unsupported API version;
+- invalid secret and unregistered device;
+- concurrent requests cannot exceed the two-event daily limit;
+- timeout after a possible write can be reconciled with the same Request_ID;
+- timestamps and daily boundaries follow the configured timezone;
+- live HTTPS endpoint and ESP8266 transport behavior;
+- device feedback never indicates success for an uncertain or failed result.
+
+See [Backend Smoke Test Report](backend-smoke-test-report.md) for the captured execution log and issue-resolution history.
