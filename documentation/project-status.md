@@ -5,9 +5,9 @@
 > **Status source:** This repository
 
 ## 1. Current snapshot
-The project definition, attendance policy, requirements, logical data model and device/backend API contract are documented. Firmware and backend architecture baselines are documented. An initial Google Apps Script backend source implementation and deployment guide have been committed. The uploaded RFID tutorial ZIP has been inspected and compared with the maintained backend; its simpler GET/name-based implementation is not API-compatible and is not being copied because it omits the agreed attendance controls. The backend has not yet been copied into an Apps Script project, deployed or tested. Physical hardware architecture remains blocked until the actual equipment is received and inspected.
+The project definition, attendance policy, requirements, logical data model and device/backend API contract are documented. Firmware and backend architecture baselines are documented. The Apps Script source has been copied into a Google Apps Script project, configured with Script Properties, and used to create the Students and Attendance sheets. The sheet headers were visually verified. A backend smoke test completed successfully for five scenarios: first scan records IN, retry with the same request ID returns the original event, second scan records OUT, third scan is rejected, and an unknown card is rejected. The test produced two synthetic attendance events in the test spreadsheet. The uploaded RFID tutorial ZIP has been inspected and compared with the maintained backend; its simpler GET/name-based implementation is not API-compatible and is not being copied because it omits the agreed attendance controls. The backend has not been deployed as a web app, and no physical device-to-backend integration has been tested. Physical hardware architecture remains blocked until the actual equipment is received and inspected.
 
-No claim is made that the prototype has been assembled, firmware has been compiled, the Apps Script backend has been deployed, or end-to-end tests have passed.
+No claim is made that the prototype has been assembled, firmware has been compiled, the Apps Script web endpoint has been deployed, or end-to-end hardware tests have passed.
 
 ## 2. Document map
 
@@ -39,7 +39,7 @@ No claim is made that the prototype has been assembled, firmware has been compil
 | Backend API contract | Defined | Implementation conforms to contract |
 | Backend architecture | Defined | Apps Script and Sheets implementation reviewed |
 | Backend source | Initial Apps Script source committed; runtime verification pending | Review, deploy and execute test cases |\n| Backend deployment | Not deployed | Endpoint tests and sheet writes demonstrated |
-| Data model | Defined | Sheets created and schema verified |
+| Data model | Sheets created; headers verified | Populate approved student registry and verify operational data handling |
 | End-to-end integration | Pending | Device-to-sheet flow demonstrated |
 | Testing and evidence | Pending | Test cases executed and outcomes recorded |
 | Project website | Planned | Reviewed and published/demonstrated |
@@ -58,8 +58,9 @@ No claim is made that the prototype has been assembled, firmware has been compil
 - [ ] Actual equipment status confirmed and inventory updated.
 - [ ] Hardware inspected and circuit verified.
 - [ ] Firmware implemented and compiled.
-- [ ] Apps Script backend and spreadsheet implemented.
-- [ ] Contract and integration tests executed.
+- [x] Apps Script backend copied into a project, configured, and Students/Attendance sheets created.
+- [x] Backend smoke test passed five scenarios (IN, idempotent retry, OUT, third-scan rejection, unknown-card rejection).
+- [ ] Full contract tests and live HTTPS/device integration tests executed.
 - [ ] Website completed.
 - [ ] Presentation and submission package reviewed.
 
