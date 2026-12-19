@@ -32,6 +32,70 @@ function doPost(e) {
 }
 
 /**
+ * Creates the project workbook in the Google account running this function.
+ * The workbook ID is saved in this Apps Script project's Script Properties.
+ * Re-running this function reuses the existing workbook and never clears data.
+ */
+function createAttendanceWorkspace() {
+  var properties = PropertiesService.getScriptProperties();
+  var spreadsheetId = String(properties.getProperty('SPREADSHEET_ID') || '').trim();
+  var spreadsheet;
+  if (spreadsheetId) {
+    spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  } else {
+    spreadsheet = SpreadsheetApp.create('RFID Smart Attendance System');
+    spreadsheetId = spreadsheet.getId();
+    properties.setProperty('SPREADSHEET_ID', spreadsheetId);
+  }
+  var students = ensureWorkspaceSheet_(spreadsheet, 'Students', [
+    'RFID_UID', 'Student_ID', 'Student_Name', 'Class_Division', 'Active'
+  ]);
+  var attendance = ensureWorkspaceSheet_(spreadsheet, 'Attendance', [
+    'Event_ID', 'Request_ID', 'Student_ID', 'Student_Name', 'Class_Division',
+    'Attendance_Date', 'Event_Timestamp', 'Event_Type', 'Device_ID'
+  ]);
+  students.setColumnWidth(1, 180);
+  students.setColumnWidth(2, 110);
+  students.setColumnWidth(3, 240);
+  students.setColumnWidth(4, 150);
+  students.setColumnWidth(5, 90);
+  students.getRange('A:A').setNumberFormat('@');
+  students.getRange('B:B').setNumberFormat('@');
+  attendance.setColumnWidths(1, 9, 170);
+  attendance.getRange('A:E').setNumberFormat('@');
+  attendance.getRange('F:F').setNumberFormat('yyyy-mm-dd');
+  attendance.getRange('G:G').setNumberFormat('yyyy-mm-dd hh:mm:ss');
+  return 'Attendance workspace ready: ' + spreadsheet.getUrl();
+}
+
+function ensureWorkspaceSheet_(spreadsheet, name, headers) {
+  var sheet = spreadsheet.getSheetByName(name);
+  if (!sheet) {
+    var sheets = spreadsheet.getSheets();
+    if (sheets.length === 1 && sheets[0].getLastRow() === 0 &&
+        sheets[0].getLastColumn() === 0 && sheets[0].getName() === 'Sheet1') {
+      sheet = sheets[0];
+      sheet.setName(name);
+    } else {
+      sheet = spreadsheet.insertSheet(name);
+    }
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+  } else {
+    var actual = sheet.getRange(1, 1, 1, headers.length).getDisplayValues()[0];
+    for (var i = 0; i < headers.length; i++) {
+      if (String(actual[i]).trim() !== headers[i]) {
+        throw new Error('Header mismatch in ' + name + ' at column ' + (i + 1) +
+          '. No existing data was changed.');
+      }
+    }
+  }
+  return sheet;
+}
+/**
  * Optional manual setup helper. Creates only missing sheets and never clears
  * or rewrites existing data. Run once from the Apps Script editor.
  */
