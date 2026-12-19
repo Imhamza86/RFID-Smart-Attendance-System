@@ -9,7 +9,21 @@ The project definition, attendance policy, requirements, logical data model and 
 
 No claim is made that the prototype has been assembled, firmware has been compiled, the Apps Script backend has been deployed, or end-to-end tests have passed.
 
-## 2. Workstream status
+## 2. Document map
+
+| Document | Purpose |
+|---|---|
+| [Project Definition](project-definition.md) | Scope, objectives, system context and success criteria |
+| [System Requirements](requirements.md) | Functional and non-functional requirements |
+| [Attendance Workflow](attendance-workflow.md) | Scan policy, edge cases and feedback semantics |
+| [Data Design](data-design.md) | Students registry and append-only event schema |
+| [Backend API Contract](backend-api-contract.md) | Device-to-backend request and response interface |
+| [Firmware Architecture](firmware-architecture.md) | ESP8266 firmware modules and runtime behavior |
+| [Backend Architecture](backend-architecture.md) | Apps Script processing and data-access design |
+| [Engineering Decision Log](decisions/decision-log.md) | Agreed decisions and unresolved design choices |
+| [Hardware Equipment Inventory](../hardware/equipment-inventory.md) | Component status and hardware release checklist |
+
+## 3. Workstream status
 | Workstream | Status | Exit condition |
 |---|---|---|
 | Project concept and scope | Defined | Team confirms baseline |
@@ -29,7 +43,7 @@ No claim is made that the prototype has been assembled, firmware has been compil
 | Project website | Planned | Reviewed and published/demonstrated |
 | Presentation and submission | Planned | Evidence and final materials reviewed |
 
-## 3. Milestones
+## 4. Milestones
 - [x] Public repository created.
 - [x] Project concept and scope baseline documented.
 - [x] Attendance workflow and business rules defined.
@@ -46,7 +60,7 @@ No claim is made that the prototype has been assembled, firmware has been compil
 - [ ] Website completed.
 - [ ] Presentation and submission package reviewed.
 
-## 4. Reporting rules
+## 5. Reporting rules
 - **Defined** means the design is documented.
 - **Implemented** means corresponding code or hardware behavior exists.
 - **Verified** means a documented test demonstrates the expected result.
