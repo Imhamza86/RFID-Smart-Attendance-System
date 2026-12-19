@@ -1,20 +1,23 @@
 # Data Design
 
-> **Status:** Logical schema agreed; implementation pending  
+> **Status:** Schema implemented in the configured Google Sheets workspace; headers visually verified  
 > **Storage platform:** Google Sheets through Google Apps Script  
 > **Data authority:** Backend-generated accepted events
 
 ## 1. Design objectives
+
 The data model separates card registration from attendance history. It is designed to preserve accepted events as an append-only history, avoid overwriting earlier events, support duplicate-request reconciliation, keep raw RFID UIDs out of routine attendance rows and make missing OUT scans visible without inventing timestamps.
 
 ## 2. Workbook structure
-The planned workbook contains two sheets:
+
+The configured workbook contains two sheets:
 1. **Students** — current card-to-student registry.
 2. **Attendance** — append-only accepted event log.
 
-The exact spreadsheet and deployment identifiers are private configuration and must not be committed to this public repository.
+Both sheets were created in the Apps Script project and their expected headers were visually checked. The spreadsheet identifier and deployment configuration are private and must not be committed to this public repository.
 
 ## 3. Students sheet
+
 One row per registered card/student.
 
 | Column | Type | Purpose / constraint |
@@ -26,6 +29,7 @@ One row per registered card/student.
 | Active | Boolean | Whether this registration is authorized |
 
 ### Registry rules
+
 - Store UID and student identifiers as text, never numeric values.
 - Normalize UIDs consistently before lookup.
 - Student_ID must be unique.
@@ -34,6 +38,7 @@ One row per registered card/student.
 - Do not place real student records in public examples or screenshots.
 
 ## 4. Attendance sheet
+
 One row per accepted event. The backend appends rows; device requests must never edit or overwrite historical events.
 
 | Column | Type | Purpose |
@@ -51,6 +56,7 @@ One row per accepted event. The backend appends rows; device requests must never
 The raw RFID UID is used for registry lookup and is not copied into each attendance row.
 
 ## 5. Event rules
+
 - First accepted event for a student on an institutional day is IN.
 - Second accepted event is OUT.
 - Third and later scans are rejected.
@@ -61,28 +67,34 @@ The raw RFID UID is used for registry lookup and is not copied into each attenda
 - Repeating an accepted Request_ID returns the original event result and must not append another row.
 
 ## 6. Idempotency and concurrency
+
 The Attendance sheet stores Request_ID for each accepted event. The backend checks for a previously accepted request ID while holding a server-side lock. The lock also protects the per-student daily event count and append operation.
 
 Rejected requests are not attendance events and are not stored in this sheet. The device must not automatically retry a definitive rejection. Uncertain outcomes must be reconciled using the same request ID.
 
+The initial smoke test confirmed that a repeated accepted Request_ID returned the original event without creating a duplicate for the tested case.
+
 ## 7. Reporting interpretation
+
 A daily summary can pair the first IN and second OUT event by Student_ID and Attendance_Date. If only IN exists, display OUT NOT RECORDED. Do not generate an estimated or synthetic exit timestamp.
 
 ## 8. Privacy and access control
+
 - Use synthetic/test student records during development and public demonstrations.
 - Do not publish real student names, card UIDs, attendance rows, Wi-Fi credentials or backend secrets.
 - Restrict spreadsheet sharing and Apps Script project access to authorized team members.
 - Treat the UID registry as sensitive operational data.
 - UID-based validation is not strong authentication and must not be described as clone-proof.
 
-## 9. Implementation checks
-Before the data layer is considered implemented, verify:
-- both sheets and exact headers exist;
-- UID and student identifiers are stored as text;
-- registry uniqueness and Active values are validated;
-- event rows are append-only;
-- date/time formatting matches the configured timezone;
-- duplicate Request_ID lookup works;
-- simultaneous requests cannot exceed the daily event limit.
+## 9. Implementation and verification record
 
-See [Backend API Contract](backend-api-contract.md) and [Backend Architecture](backend-architecture.md).
+- [x] Students sheet created.
+- [x] Attendance sheet created.
+- [x] Required column headers visually checked.
+- [x] First IN and second OUT behavior exercised in the smoke test.
+- [x] Accepted Request_ID retry exercised; no duplicate was created in the tested case.
+- [ ] Registry uniqueness and Active-value edge cases tested with a broader dataset.
+- [ ] Concurrent writes tested.
+- [ ] Date/time formatting and midnight rollover verified against the configured timezone.
+
+See [Backend Smoke Test Report](backend-smoke-test-report.md) and [Backend API Contract](backend-api-contract.md).
