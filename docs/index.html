@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b24">
+  <meta name="description" content="An academic RFID-based smart attendance prototype using an ESP8266, RC522 reader, Google Apps Script and Google Sheets.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RFID Smart Attendance System">
+  <meta property="og:description" content="A documented engineering prototype for reliable RFID attendance logging.">
+  <title>RFID Smart Attendance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="#top" aria-label="RFID Smart Attendance home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>RFID<span>/</span>ATTENDANCE</strong><small>ENGINEERING PROJECT</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span class="sr-only">Open navigation</span>
+      </button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+        <a href="#system">System</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#verification">Verification</a>
+        <a href="#status">Progress</a>
+        <a class="nav-cta" href="https://github.com/Imhamza86/RFID-Smart-Attendance-System" target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> B.TECH CSE · ENGINEERING PROTOTYPE</p>
+        <h1>Attendance,<br><em>without the</em><br>paper trail.</h1>
+        <p class="hero-lede">A connected RFID attendance prototype designed to turn a card scan into a validated, timestamped attendance event — with a clear record of how the system is built and tested.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#system">Explore the system <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="https://github.com/Imhamza86/RFID-Smart-Attendance-System" target="_blank" rel="noreferrer">Explore source code <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-note"><span class="note-rule"></span><span>Built around traceable decisions, testable behavior and honest progress reporting.</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Conceptual illustration of an RFID card communicating with a reader and cloud attendance service">
+        <div class="visual-topline"><span>01 / SYSTEM SIGNAL</span><span>RFID → CLOUD</span></div>
+        <div class="signal-stage">
+          <div class="signal-orbit orbit-one"></div>
+          <div class="signal-orbit orbit-two"></div>
+          <div class="signal-core"><span class="core-label">RFID</span><strong>SCAN</strong><span class="core-sub">13.56 MHz</span></div>
+          <div class="signal-node node-card"><span class="node-icon card-icon">▰</span><small>STUDENT<br>CARD</small></div>
+          <div class="signal-node node-reader"><span class="node-icon">⌁</span><small>RC522<br>READER</small></div>
+          <div class="signal-node node-cloud"><span class="node-icon">☁</span><small>APPS<br>SCRIPT</small></div>
+          <div class="signal-line line-a"></div><div class="signal-line line-b"></div><div class="signal-line line-c"></div>
+        </div>
+        <div class="visual-bottomline"><span><i class="status-led"></i> CORE LOGIC VERIFIED</span><span>TEST RUN · 5/5</span></div>
+      </div>
+      <div class="hero-index"><span>01</span><span class="index-line"></span><span>OVERVIEW</span></div>
+    </section>
+
+    <section class="proof-strip" aria-label="Project technology">
+      <div class="proof-inner">
+        <span class="proof-label">SYSTEM STACK</span>
+        <span>ESP8266 <small>CONTROLLER</small></span>
+        <span>RC522 <small>RFID READER</small></span>
+        <span>GOOGLE APPS SCRIPT <small>BACKEND</small></span>
+        <span>GOOGLE SHEETS <small>DATA STORE</small></span>
+      </div>
+    </section>
+
+    <section class="section section-wrap" id="system">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 / THE SYSTEM</p><h2>Small hardware.<br><em>Clear responsibilities.</em></h2></div>
+        <p class="section-intro">The device reads a card and sends its UID. The backend owns the important decisions: who the card belongs to, whether the scan is valid, and which event should be recorded.</p>
+      </div>
+      <div class="architecture">
+        <div class="arch-step"><span class="step-no">01</span><div class="arch-icon">▰</div><h3>RFID card</h3><p>Provides a card UID for registry lookup.</p><span class="arch-tag">IDENTIFIER</span></div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-step"><span class="step-no">02</span><div class="arch-icon">⌁</div><h3>ESP8266 + RC522</h3><p>Reads the card and sends a versioned request over Wi-Fi.</p><span class="arch-tag">DEVICE LAYER</span></div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-step arch-featured"><span class="step-no">03</span><div class="arch-icon">⌘</div><h3>Apps Script</h3><p>Authenticates the device, validates the card and applies attendance rules.</p><span class="arch-tag">DECISION LAYER</span></div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-step"><span class="step-no">04</span><div class="arch-icon">▤</div><h3>Google Sheets</h3><p>Stores the student registry and append-only attendance events.</p><span class="arch-tag">RECORD LAYER</span></div>
+      </div>
+      <div class="architecture-foot"><span class="foot-mark">↳</span><p><strong>Design principle</strong> — The controller does not invent student identity, attendance type or timestamps. Those are determined by the backend.</p></div>
+    </section>
+
+    <section class="dark-section" id="workflow">
+      <div class="section-wrap dark-inner">
+        <div class="section-heading">
+          <div><p class="eyebrow eyebrow-light">03 / ATTENDANCE LOGIC</p><h2>Two scans.<br><em>One daily sequence.</em></h2></div>
+          <p class="section-intro">A simple rule set keeps the prototype predictable. Every accepted event is a separate row, and the server timestamp is authoritative.</p>
+        </div>
+        <div class="workflow-grid">
+          <article class="workflow-card"><span class="workflow-count">01</span><div class="workflow-state state-in">IN</div><h3>First valid scan</h3><p>The first accepted scan for a registered, active student records an IN event.</p><span class="workflow-result">EVENT CREATED <b>↗</b></span></article>
+          <article class="workflow-card"><span class="workflow-count">02</span><div class="workflow-state state-out">OUT</div><h3>Second valid scan</h3><p>A second scan with a new request ID records OUT for that same institutional day.</p><span class="workflow-result">EVENT CREATED <b>↗</b></span></article>
+          <article class="workflow-card workflow-card-muted"><span class="workflow-count">03</span><div class="workflow-state state-stop">STOP</div><h3>Further scans</h3><p>A third scan is rejected. Unknown or inactive cards are rejected without attendance rows.</p><span class="workflow-result">REQUEST REJECTED <b>×</b></span></article>
+        </div>
+        <div class="workflow-callout"><span class="callout-symbol">!</span><p><strong>Important limitation</strong> — One reader infers IN and OUT from scan order. It cannot detect whether someone physically entered or exited. If a student forgets to scan on exit, OUT remains unrecorded.</p></div>
+      </div>
+    </section>
+
+    <section class="section section-wrap" id="verification">
+      <div class="section-heading">
+        <div><p class="eyebrow">04 / ENGINEERING EVIDENCE</p><h2>Tested behavior.<br><em>Not just a diagram.</em></h2></div>
+        <p class="section-intro">The first backend smoke test was run in the Google Apps Script environment using synthetic data. The captured result is recorded in the repository.</p>
+      </div>
+      <div class="test-panel">
+        <div class="test-score"><span class="score-label">BACKEND SMOKE TEST</span><strong>05<span>/05</span></strong><p>Assertions passed</p><div class="score-bar"><span></span></div><small>19 DEC 2026 · APPS SCRIPT RUNTIME</small></div>
+        <div class="test-list">
+          <div><span class="test-check">✓</span><p>First valid scan records IN</p><b>PASS</b></div>
+          <div><span class="test-check">✓</span><p>Same Request ID does not create a duplicate</p><b>PASS</b></div>
+          <div><span class="test-check">✓</span><p>Second valid scan records OUT</p><b>PASS</b></div>
+          <div><span class="test-check">✓</span><p>Third scan is rejected</p><b>PASS</b></div>
+          <div><span class="test-check">✓</span><p>Unknown card is rejected</p><b>PASS</b></div>
+        </div>
+      </div>
+      <div class="evidence-note"><span class="evidence-icon">↗</span><p><strong>What this proves:</strong> these five core scenarios passed when the Apps Script handler was called with simulated requests. <strong>What it does not prove:</strong> deployment, live HTTPS access, ESP8266 connectivity or physical RFID operation.</p><a href="https://github.com/Imhamza86/RFID-Smart-Attendance-System/blob/main/documentation/backend-smoke-test-report.md" target="_blank" rel="noreferrer">Read the test report ↗</a></div>
+    </section>
+
+    <section class="status-section" id="status">
+      <div class="section-wrap status-inner">
+        <div class="section-heading">
+          <div><p class="eyebrow eyebrow-light">05 / PROJECT PROGRESS</p><h2>Built in stages.<br><em>Verified as we go.</em></h2></div>
+          <p class="section-intro">Progress labels distinguish documented design, implemented code, verified behavior and work that still depends on deployment or hardware.</p>
+        </div>
+        <div class="status-grid">
+          <div class="status-item"><span class="status-mark complete"></span><div><small>COMPLETE</small><h3>Backend core + smoke tests</h3><p>Apps Script source configured, Sheets workspace created and five checks passed.</p></div></div>
+          <div class="status-item"><span class="status-mark pending"></span><div><small>UP NEXT</small><h3>Live web-app deployment</h3><p>Deploy the HTTPS endpoint and run the separate live endpoint test suite.</p></div></div>
+          <div class="status-item"><span class="status-mark waiting"></span><div><small>HARDWARE DEPENDENCY</small><h3>Physical circuit + firmware</h3><p>Verify the actual board, reader, wiring and device behavior once components are available.</p></div></div>
+          <div class="status-item"><span class="status-mark planned"></span><div><small>PLANNED</small><h3>End-to-end demonstration</h3><p>Connect a real card scan to the backend and confirm the resulting Sheets event.</p></div></div>
+        </div>
+        <div class="status-footer"><span>LAST STATUS UPDATE · 19 DEC 2026</span><a href="https://github.com/Imhamza86/RFID-Smart-Attendance-System/blob/main/documentation/project-status.md" target="_blank" rel="noreferrer">Full project status ↗</a></div>
+      </div>
+    </section>
+
+    <section class="closing section-wrap">
+      <p class="eyebrow">06 / OPEN ENGINEERING</p>
+      <h2>Follow the work.<br><em>Inspect the evidence.</em></h2>
+      <p>Source code, architecture notes, decisions, test reports and deployment instructions are maintained in the project repository.</p>
+      <a class="button button-primary" href="https://github.com/Imhamza86/RFID-Smart-Attendance-System" target="_blank" rel="noreferrer">Open GitHub repository <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-copy"><strong>RFID<span>/</span>ATTENDANCE</strong><small>ENGINEERING PROJECT</small></span></a><p>Academic engineering prototype · Built with a focus on traceable progress.</p><span class="footer-year">© <span id="year">2026</span></span></div>
+  </footer>
+</body>
+</html>
