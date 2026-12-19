@@ -12,7 +12,7 @@
 5. Review the Google permission prompt and authorize the script.
 6. Open the execution log; the function returns the spreadsheet URL. The workbook ID is saved automatically in Script Properties.
 
-The function creates the `Students` and `Attendance` tabs with the required headers and basic formatting. Running it again reuses the same workbook and does not clear existing rows. Keep spreadsheet sharing restricted. Add real student records directly in the private **Students** tab; never commit names, roll numbers, RFID UIDs, or attendance records to this public repository.
+The current backend implementation enforces the agreed UID registry lookup, active-card validation, IN-then-OUT sequence, daily limit, accepted-request idempotency, server-side locking, server-generated timestamps and structured JSON responses. The function creates the `Students` and `Attendance` tabs with the required headers and basic formatting. Running it again reuses the same workbook and does not clear existing rows. Keep spreadsheet sharing restricted. Add real student records directly in the private **Students** tab; never commit names, roll numbers, RFID UIDs, or attendance records to this public repository.
 
 **Students roster fields:** enter the roll number in `Student_ID`, the exact student name in `Student_Name`, and the class/division in `Class_Division`. Keep `RFID_UID` blank until each card is assigned. Set `Active` to TRUE only after the student's card UID and record have been verified. The backend will not accept a student record with missing required fields.
 
