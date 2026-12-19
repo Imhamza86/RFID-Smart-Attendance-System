@@ -5,7 +5,8 @@ function findStudentByUid_(spreadsheet, uid) {
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return { status: "NOT_FOUND" };
 
-  var rows = sheet.getRange(2, 1, lastRow - 1, STUDENT_HEADERS_.length).getValues();
+  // Display values preserve identifiers such as student IDs with leading zeros.
+  var rows = sheet.getRange(2, 1, lastRow - 1, STUDENT_HEADERS_.length).getDisplayValues();
   var matches = [];
 
   for (var i = 0; i < rows.length; i++) {
