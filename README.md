@@ -121,6 +121,8 @@ Exact board/module variants, wiring, pin assignments and library versions remain
 
 ```text
 .
+├── .github/
+│   └── CODEOWNERS
 ├── backend/
 │   ├── Code.gs
 │   ├── Config.gs
@@ -241,7 +243,7 @@ Recommended access model for this personal-account repository:
 
 - **Repository owner:** Retains owner-level control of settings, collaborators and the default branch.
 - **Project contributors:** GitHub grants collaborators pull/read and push/write access on a personal repository. They can create branches and pull requests, but they do not become repository owners.
-- **Review/merge control:** Keep the owner responsible for reviewing and merging changes into `main`.
+- **Review/merge control:** A `.github/CODEOWNERS` rule requests owner review for all changed files. To enforce this on `main`, enable branch protection that requires pull requests and code-owner approval before merging. The owner should perform the final merge.
 
 Do not share the owner account or credentials. Add the actual team names, roll numbers and GitHub handles only after the team confirms the details. If the team later needs more granular permission levels, consider moving the repository to a GitHub organization. See GitHub's [repository collaborator documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/inviting-collaborators-to-a-personal-repository).
 
