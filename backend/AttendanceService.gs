@@ -16,6 +16,9 @@ function processAttendanceRequest_(request, config) {
     // original accepted event, even if the student's registry changed later.
     var prior = findAcceptedRequest_(attendanceSheet, request.requestId);
     if (prior) {
+      if (prior.deviceId !== request.deviceId) {
+        return errorResponse_("INVALID_REQUEST", "Request ID is already associated with another device.", request.requestId);
+      }
       return successResponse_(prior);
     }
 
