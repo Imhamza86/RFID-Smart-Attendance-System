@@ -44,9 +44,13 @@ function processAttendanceRequest_(request, config) {
       eventType = "IN";
     } else if (events.length === 1 && events[0].eventType === "IN") {
       eventType = "OUT";
-    } else if (events.length >= 2) {
+    } else if (events.length === 2 &&
+               events[0].eventType === "IN" &&
+               events[1].eventType === "OUT") {
       return errorResponse_("DAILY_LIMIT_REACHED", "IN and OUT have already been recorded for today.", request.requestId);
     } else {
+      // More than two events, or any malformed sequence, indicates data
+      // corruption/manual edits and must not be mislabeled as a normal limit.
       return errorResponse_("INVALID_ATTENDANCE_STATE", "The existing attendance sequence is inconsistent.", request.requestId);
     }
 
