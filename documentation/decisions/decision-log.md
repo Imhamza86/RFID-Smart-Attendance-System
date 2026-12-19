@@ -32,7 +32,7 @@ This register records material decisions and unresolved choices that affect the 
 | DEC-019 | Organize firmware into small responsibility-based Arduino-compatible modules. | Agreed design direction | Improves readability and maintainability without requiring a different development platform. |
 | DEC-020 | Keep backend attendance decisions and timestamps authoritative; device submits card/device/request identifiers only. | Agreed | Prevents device-side state or clock drift from corrupting attendance records. |
 | DEC-021 | Keep hardware pin mapping, exact libraries and electrical details pending component verification. | Agreed | Final implementation must match the actual board and modules. |
-| DEC-022 | Separate Apps Script request handling, validation, repositories, attendance rules and response formatting into clear modules. | Agreed design direction | Keeps backend code reviewable, testable and maintainable; see [Backend Architecture](../backend-architecture.md). |
+| DEC-022 | Separate Apps Script request handling, validation, repositories, attendance rules and response formatting into clear modules. | Agreed design direction | Keeps backend code reviewable, testable and maintainable; see [Backend Architecture](../backend-architecture.md). |\n| DEC-023 | Keep the repository owner as the sole owner and give confirmed team members collaborator access; use review-before-merge for changes to the main project baseline. | Agreed | Contributors can work on branches and submit pull requests while the repository owner retains ownership and final merge control. |
 
 ## Open decisions
 | Topic | Current position | Resolution point |
