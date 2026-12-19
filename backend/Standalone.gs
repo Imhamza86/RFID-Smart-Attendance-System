@@ -1,5 +1,7 @@
-// Copy this entire file into a single Google Apps Script file named Code.gs.
-// Keep secrets in Script Properties; never add them to this source.
+// Maintained single-file deployment bundle.
+// Generated from the modular backend source files in this directory.
+// Copy this entire file into one Apps Script file named Code.gs.
+// Keep all private values in Script Properties; never add secrets here.
 
 // ===== Code.gs =====
 /**
@@ -290,8 +292,13 @@ function findStudentByUid_(spreadsheet, uid) {
   // Display values preserve identifiers such as student IDs with leading zeros.
   var rows = sheet.getRange(2, 1, lastRow - 1, STUDENT_HEADERS_.length).getDisplayValues();
   var matches = [];
+  var studentIdCounts = {};
 
   for (var i = 0; i < rows.length; i++) {
+    var rowStudentId = String(rows[i][1] == null ? "" : rows[i][1]).trim();
+    if (rowStudentId) {
+      studentIdCounts[rowStudentId] = (studentIdCounts[rowStudentId] || 0) + 1;
+    }
     var rowUid = normalizeUid_(rows[i][0]);
     if (rowUid === uid) {
       matches.push({
@@ -308,6 +315,11 @@ function findStudentByUid_(spreadsheet, uid) {
 
   var student = matches[0];
   if (!student.studentId || !student.studentName || !student.classDivision || student.active === null) {
+    return { status: "DATA_ERROR" };
+  }
+  // Student_ID must identify exactly one registry record; otherwise events
+  // from different cards could be combined into the same daily attendance.
+  if (studentIdCounts[student.studentId] !== 1) {
     return { status: "DATA_ERROR" };
   }
   if (!student.active) return { status: "INACTIVE" };
@@ -472,9 +484,13 @@ function processAttendanceRequest_(request, config) {
       eventType = "IN";
     } else if (events.length === 1 && events[0].eventType === "IN") {
       eventType = "OUT";
-    } else if (events.length >= 2) {
+    } else if (events.length === 2 &&
+               events[0].eventType === "IN" &&
+               events[1].eventType === "OUT") {
       return errorResponse_("DAILY_LIMIT_REACHED", "IN and OUT have already been recorded for today.", request.requestId);
     } else {
+      // More than two events, or any malformed sequence, indicates data
+      // corruption/manual edits and must not be mislabeled as a normal limit.
       return errorResponse_("INVALID_ATTENDANCE_STATE", "The existing attendance sequence is inconsistent.", request.requestId);
     }
 
