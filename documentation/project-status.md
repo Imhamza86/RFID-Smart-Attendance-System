@@ -5,7 +5,7 @@
 > **Status source:** This repository
 
 ## 1. Current snapshot
-The project definition, attendance policy, requirements, logical data model and device/backend API contract are documented. Firmware and backend architecture baselines are documented. An initial Google Apps Script backend source implementation and deployment guide have been committed. The backend has not yet been copied into an Apps Script project, deployed or tested. Physical hardware architecture remains blocked until the actual equipment is received and inspected.
+The project definition, attendance policy, requirements, logical data model and device/backend API contract are documented. Firmware and backend architecture baselines are documented. An initial Google Apps Script backend source implementation and deployment guide have been committed. The uploaded RFID tutorial ZIP has been inspected and compared with the maintained backend; its simpler GET/name-based implementation is not API-compatible and is not being copied because it omits the agreed attendance controls. The backend has not yet been copied into an Apps Script project, deployed or tested. Physical hardware architecture remains blocked until the actual equipment is received and inspected.
 
 No claim is made that the prototype has been assembled, firmware has been compiled, the Apps Script backend has been deployed, or end-to-end tests have passed.
 
@@ -19,7 +19,9 @@ No claim is made that the prototype has been assembled, firmware has been compil
 | [Data Design](data-design.md) | Students registry and append-only event schema |
 | [Backend API Contract](backend-api-contract.md) | Device-to-backend request and response interface |
 | [Firmware Architecture](firmware-architecture.md) | ESP8266 firmware modules and runtime behavior |
-| [Backend Architecture](backend-architecture.md) | Apps Script processing and data-access design |\n| [Backend Deployment Guide](../backend/DEPLOYMENT.md) | Private setup, deployment and verification procedure |
+| [Backend Architecture](backend-architecture.md) | Apps Script processing and data-access design |
+| [Reference Implementation Review](reference-implementation-review.md) | Cross-check of the uploaded tutorial ZIP against maintained code |
+| [Backend Deployment Guide](../backend/DEPLOYMENT.md) | Private setup, deployment and verification procedure |
 | [Engineering Decision Log](decisions/decision-log.md) | Agreed decisions and unresolved design choices |
 | [Hardware Equipment Inventory](../hardware/equipment-inventory.md) | Component status and hardware release checklist |
 
@@ -51,6 +53,7 @@ No claim is made that the prototype has been assembled, firmware has been compil
 - [x] Device/backend API contract documented.
 - [x] Firmware architecture documented.
 - [x] Backend architecture documented.
+- [x] Uploaded RFID tutorial source cross-checked against the maintained backend.
 - [ ] Team member names and roll numbers verified for official use.
 - [ ] Actual equipment status confirmed and inventory updated.
 - [ ] Hardware inspected and circuit verified.
