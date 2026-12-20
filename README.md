@@ -3,7 +3,7 @@
 ![Project](https://img.shields.io/badge/project-academic%20prototype-blue)
 ![Controller](https://img.shields.io/badge/controller-ESP8266-informational)
 [![Firmware CI](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/workflows/firmware.yml)
-[![Website deployment](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions)
+[![Website deployment](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions)
 
 An academic RFID attendance project with a separate hardware/firmware repository and a companion web platform. This repository owns the ESP8266 + RC522 firmware, hardware documentation, legacy Apps Script prototype and a project dashboard preview.
 
