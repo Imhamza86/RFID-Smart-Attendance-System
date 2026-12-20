@@ -8,9 +8,9 @@
 
 This repository owns the RFID hardware/firmware work, hardware documentation, legacy Apps Script prototype and project dashboard. The separate Attendly-Web repository owns the staff application, Supabase database, Auth, attendance engine, reports, device registry and current scan API.
 
-The ESP8266/RC522 firmware source has been implemented in `firmware/`. PlatformIO successfully compiled the NodeMCU target in [Firmware CI run #2](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). This is a compile result only: the exact board, wiring, TLS root CA, live device credential, physical card reads and hardware-in-loop attendance have not yet been verified.
+The ESP8266/RC522 firmware source has been implemented in `firmware/`. PlatformIO successfully compiled the NodeMCU target in [Firmware CI run #4](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). This is a compile result only: the exact board, wiring, TLS root CA, live device credential, physical card reads and hardware-in-loop attendance have not yet been verified.
 
-The dashboard GitHub Pages workflow completed successfully in [deployment run #5](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50470506469). Expected site: [https://imhamza86.github.io/RFID-Smart-Attendance-System/](https://imhamza86.github.io/RFID-Smart-Attendance-System/). Clean-browser visual and responsive QA remains open. The dashboard still uses illustrative preview data and is not connected to either backend.
+The dashboard GitHub Pages workflow completed successfully in [deployment run #6](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50470506469). Expected site: [https://imhamza86.github.io/RFID-Smart-Attendance-System/](https://imhamza86.github.io/RFID-Smart-Attendance-System/). Clean-browser visual and responsive QA remains open. The dashboard still uses illustrative preview data and is not connected to either backend.
 
 The original Apps Script backend remains a legacy prototype. Its 5/5 simulated smoke assertions passed, but no public Apps Script web-app endpoint was deployed or tested. The current firmware does not call that v1 API; it targets the Supabase endpoint documented by Attendly-Web.
 
@@ -25,14 +25,14 @@ The original Apps Script backend remains a legacy prototype. Its 5/5 simulated s
 | Legacy Apps Script HTTPS deployment | Not deployed | Not required for current firmware path |
 | Firmware architecture | Updated to match current Supabase device protocol | Physical review against actual components |
 | ESP8266 firmware source | Implemented in `firmware/src/main.cpp` | Review and test on actual board |
-| Firmware compile | **Passed** in Firmware CI run #2 | Keep CI green on future changes |
+| Firmware compile | **Passed** in Firmware CI run #4 | Keep CI green on future changes |
 | Local device configuration | Template provided; local `secrets.h` not committed | Fill with provisioned device ID/token, Wi-Fi and verified TLS root CA |
 | Physical circuit | Not verified | Inspect board/modules and validate safe wiring |
 | RC522 card read | Not physically verified | Demonstrate stable UID reads |
 | Live device-to-Supabase request | Not verified | Provision device in Attendly-Web and send a real test scan |
 | Hardware-in-loop attendance | Not performed | IN/OUT/rejection behavior verified against live web register |
 | Dashboard source | React/Vite dashboard preview implemented | Responsive, accessibility and browser QA |
-| GitHub Pages deployment | Workflow run #5 completed successfully | Open URL and verify clean-browser rendering |
+| GitHub Pages deployment | Workflow run #6 completed successfully | Open URL and verify clean-browser rendering |
 | Submission evidence | Incomplete | Capture honest firmware build, dashboard and physical test evidence |
 
 ## 3. Verified milestones

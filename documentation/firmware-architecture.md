@@ -3,7 +3,7 @@
 **Target:** ESP8266 NodeMCU + RC522/MFRC522 reader  
 **Build system:** PlatformIO / ESP8266 Arduino framework  
 **Source:** `firmware/src/main.cpp`  
-**Status:** Firmware source implemented; NodeMCU PlatformIO compile passed in [Firmware CI run #2](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). Physical hardware, TLS trust-anchor configuration and hardware-in-loop behavior remain unverified.
+**Status:** Firmware source implemented; NodeMCU PlatformIO compile passed in [Firmware CI run #4](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). Physical hardware, TLS trust-anchor configuration and hardware-in-loop behavior remain unverified.
 
 ## 1. System boundary
 
