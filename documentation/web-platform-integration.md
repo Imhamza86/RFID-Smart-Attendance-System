@@ -51,7 +51,7 @@ The Apps Script v1 API in `documentation/backend-api-contract.md` uses a prototy
 
 - [x] Separate repository responsibilities documented.
 - [x] Firmware request shape aligned to Attendly-Web RFID protocol.
-- [x] PlatformIO NodeMCU compile passes in Firmware CI run #2.
+- [x] PlatformIO NodeMCU compile passes in Firmware CI run #4.
 - [x] GitHub Pages dashboard deployment workflow passes.
 - [ ] Attendly-Web Auth redirect and owner onboarding verified.
 - [ ] Device provisioned against a real institution.
