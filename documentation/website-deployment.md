@@ -3,19 +3,28 @@
 > **Frontend source:** `web/`  
 > **Build output:** `web/dist/`  
 > **Hosting:** GitHub Pages via GitHub Actions  
-> **Deployment status:** Workflow configured; Pages settings and a successful live deployment must still be confirmed by the repository owner.
+> **Latest deployment workflow:** [run #5](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50470506469) completed successfully  
+> **Expected URL:** [https://imhamza86.github.io/RFID-Smart-Attendance-System/](https://imhamza86.github.io/RFID-Smart-Attendance-System/)
 
-## Product scope
+## Product boundary
 
-The published website is the Attendly dashboard for the RFID Smart Attendance System. It contains Overview, Live Attendance, Students, Reports, Devices and Settings screens. The former engineering project overview remains in `docs/` as supporting source material; the Pages workflow now publishes the React dashboard build.
+This is the hardware project's presentation dashboard, not the staff application or live attendance backend.
 
-## Technology
+- **Hardware project dashboard:** this repository, hosted on GitHub Pages.
+- **Staff application and backend:** [Attendly-Web](https://github.com/Imhamza86/Attendly-Web), deployed to [Vercel](https://attendly-web-imhamza86.vercel.app).
+- **Device API:** Attendly-Web Supabase `attendance-scan` Edge Function.
+- **Legacy Apps Script/Sheets:** retained as a prototype; not connected to this dashboard or current firmware.
 
-- React and TypeScript
-- Vite build tooling
-- Lucide icons
-- Custom responsive CSS design system
-- GitHub Actions and GitHub Pages
+## Deployment evidence
+
+The latest recorded GitHub Actions workflow run completed the following steps successfully:
+- install dashboard dependencies;
+- TypeScript and Vite production build;
+- configure GitHub Pages;
+- upload the build artifact;
+- deploy to the GitHub Pages environment.
+
+This verifies the workflow, not the browser-rendered experience. The page still requires clean-browser visual and responsive QA.
 
 ## Local development
 
@@ -31,41 +40,26 @@ Production build:
 npm run build
 ```
 
-Vite is configured with the repository base path `/RFID-Smart-Attendance-System/` for project Pages hosting.
+Vite uses the repository base path `/RFID-Smart-Attendance-System/` for project Pages hosting.
 
-## Enable GitHub Pages
+## Current frontend behavior and data truth
 
-1. Open the repository's **Settings → Pages**.
-2. Set **Build and deployment → Source** to **GitHub Actions**.
-3. Open **Actions → Deploy project website**.
-4. Run the workflow on `main` if a push has not already started it.
-5. Confirm the build and deploy jobs both complete successfully.
-6. Open the URL shown in the `github-pages` deployment environment and check the dashboard.
+- Sidebar navigation switches between Overview, Live Attendance, Students, Team, Reports, Devices and Settings.
+- Search filters local preview student rows and attendance events.
+- Student and team edits are local browser state only.
+- Chart periods, event tabs, notifications, menus, modals, preview toggles and mobile navigation are interactive.
+- Metrics, student rows, events and device status are illustrative preview data.
+- The dashboard does not query Supabase or Google Sheets and does not contain device credentials.
 
-Expected URL: `https://imhamza86.github.io/RFID-Smart-Attendance-System/`. Treat it as unpublished until the workflow succeeds and the page has been opened and checked.
-
-## Current frontend behavior
-
-- Sidebar navigation switches between six dashboard views.
-- Search filters the student list and visible attendance events.
-- Student creation updates only local React state for the current page session.
-- Attendance event tabs filter the preview table.
-- Chart period selectors and report controls update the presentation.
-- Notification menu, profile menu, device preview toggle, modal, toasts and responsive mobile navigation are interactive.
-- Reduced-motion preferences are respected.
-
-## Data truth and security
-
-The dashboard currently uses illustrative sample records and chart values. No live student data or attendance events are loaded. Device status is explicitly marked unverified. The frontend contains no backend credentials, API shared secret, spreadsheet ID or live deployment URL. A public browser application must never receive the device's shared secret.
-
-The existing Apps Script backend smoke test (5/5 scenarios) is a separate verification result. It does not prove this dashboard is connected to the backend or that physical RFID hardware is online.
+Do not use this dashboard to enter real student information or imply its preview rows are live records.
 
 ## QA checklist
 
-- [ ] GitHub Pages workflow succeeds.
-- [ ] Published URL loads over HTTPS.
-- [ ] Desktop, tablet and mobile layouts checked.
-- [ ] Navigation, filters, modal, notifications and toast interactions checked.
-- [ ] Keyboard focus and reduced-motion behavior checked.
-- [ ] No horizontal overflow or console errors.
-- [ ] Live data integration is not claimed until implemented and tested.
+- [ ] Open the deployed URL in a clean browser.
+- [ ] Confirm the site loads over HTTPS and assets resolve under the repository base path.
+- [ ] Check desktop, tablet and mobile layouts.
+- [ ] Check navigation, filters, modal, team editor, notification/profile menus and toast interactions.
+- [ ] Check keyboard focus, screen-reader labels and reduced-motion behavior.
+- [ ] Check there is no horizontal overflow or console error.
+- [ ] Confirm all preview data remains visibly labelled as illustrative.
+- [ ] Do not claim live attendance integration until a real backend flow has been implemented and tested.
