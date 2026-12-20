@@ -7,7 +7,7 @@
 > **Payload:** JSON with prototype shared secret  
 > **Backend:** Google Apps Script (legacy)  
 >
-> **Current integration target:** ESP8266 firmware uses the per-device bearer-authenticated Supabase Edge Function documented in [Attendly-Web RFID protocol](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/RFID_PROTOCOL.md). Do not use this v1 payload with the current firmware. web application
+> **Current integration target:** ESP8266 firmware uses the per-device bearer-authenticated Supabase Edge Function documented in [Attendly-Web RFID protocol](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/RFID_PROTOCOL.md). Do not use this v1 payload with the current firmware.
 
 ## 1. Purpose and authority
 
