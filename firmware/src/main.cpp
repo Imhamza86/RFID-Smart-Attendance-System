@@ -3,10 +3,11 @@
 #include <ESP8266HTTPClient.h>
 #include <WiFiClientSecureBearSSL.h>
 #include <MFRC522.h>
+#include <SPI.h>
 #include <ArduinoJson.h>
 #include <time.h>
 #include <user_interface.h>
-#include <cstring>
+#include <string.h>
 
 #if __has_include("secrets.h")
 #include "secrets.h"
