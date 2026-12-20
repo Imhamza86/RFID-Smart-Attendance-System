@@ -1,11 +1,13 @@
 # Backend API Contract
 
-> **Contract version:** 1.0  
-> **Status:** Implemented in Apps Script source; five core smoke-test scenarios passed  
-> **Deployment status:** Web app not yet deployed  
+> **Contract version:** Legacy prototype v1.0  
+> **Status:** Retained for historical Apps Script/Sheets prototype; five simulated smoke-test scenarios passed.  
+> **Deployment status:** Apps Script web app not deployed; this is not the contract used by current firmware.  
 > **Transport:** HTTPS POST  
-> **Payload:** JSON  
-> **Backend:** Google Apps Script web application
+> **Payload:** JSON with prototype shared secret  
+> **Backend:** Google Apps Script (legacy)  
+>
+> **Current integration target:** ESP8266 firmware uses the per-device bearer-authenticated Supabase Edge Function documented in [Attendly-Web RFID protocol](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/RFID_PROTOCOL.md). Do not use this v1 payload with the current firmware. web application
 
 ## 1. Purpose and authority
 
@@ -161,7 +163,7 @@ Apps Script web-app responses may not expose application-level rejection codes a
 
 Do not return stack traces, secrets, spreadsheet IDs or internal deployment details to the device.
 
-## 12. Acceptance tests and current evidence
+## 12. Acceptance tests and historical evidence
 
 The following five core smoke scenarios were executed successfully in the Apps Script editor on 19 December 2026:
 
@@ -171,7 +173,7 @@ The following five core smoke scenarios were executed successfully in the Apps S
 - a third new Request_ID is rejected with DAILY_LIMIT_REACHED;
 - an unknown card is rejected with UNKNOWN_CARD.
 
-**Observed result: 5/5 assertions passed.** The test called `doPost` directly with a simulated event object; it did not call a deployed HTTPS URL.
+**Historical observed result: 5/5 assertions passed.** The test called `doPost` directly with a simulated event object; it did not call a deployed HTTPS URL. This is evidence for the legacy Apps Script prototype only, not for the current Supabase device protocol.
 
 The following acceptance tests remain outstanding:
 - inactive card rejection;
