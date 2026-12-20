@@ -1,98 +1,99 @@
 # Project Status
 
-> **Last reviewed:** 2026-12-19  
-> **Overall phase:** Backend smoke testing and dashboard production build complete; GitHub Pages enablement and hardware integration next  
-> **Status source:** This repository
+**Last reviewed:** 21 December 2026  
+**Repository:** [RFID-Smart-Attendance-System](https://github.com/Imhamza86/RFID-Smart-Attendance-System)  
+**Companion web platform:** [Attendly-Web](https://github.com/Imhamza86/Attendly-Web)
 
 ## 1. Executive snapshot
 
-The project scope, requirements, attendance policy, data model, API contract and firmware/backend architecture baselines are documented. The Apps Script backend source has been copied into the project owner's Google Apps Script project and configured using private Script Properties. The workspace-creation function created the `Students` and `Attendance` sheets, and their headers were visually checked.
+This repository owns the RFID hardware/firmware work, hardware documentation, legacy Apps Script prototype and project dashboard. The separate Attendly-Web repository owns the staff application, Supabase database, Auth, attendance engine, reports, device registry and current scan API.
 
-A separate `BackendTest.gs` helper was used to exercise the Apps Script `doPost` handler with synthetic requests. **All five smoke-test assertions passed**: first scan records IN, same-Request-ID retry returns the original event without a duplicate, second scan records OUT, third scan is rejected, and unknown card is rejected. The execution completed without an error and generated two synthetic accepted attendance events. Full context, observed output, debugging history and remaining test gaps are recorded in the [Backend Smoke Test Report](backend-smoke-test-report.md).
+The ESP8266/RC522 firmware source has been implemented in `firmware/`. PlatformIO successfully compiled the NodeMCU target in [Firmware CI run #2](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). This is a compile result only: the exact board, wiring, TLS root CA, live device credential, physical card reads and hardware-in-loop attendance have not yet been verified.
 
-The Apps Script project has **not** yet been deployed as a web app. No external HTTPS endpoint or ESP8266-to-backend request has been tested. Physical hardware architecture remains pending actual component receipt and inspection. The React dashboard is now implemented under `web/`; GitHub Actions successfully installed dependencies and completed the TypeScript + Vite production build. Publishing is currently blocked because GitHub Pages has not yet been enabled/configured for Actions in repository settings.
+The dashboard GitHub Pages workflow completed successfully in [deployment run #5](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50470506469). Expected site: [https://imhamza86.github.io/RFID-Smart-Attendance-System/](https://imhamza86.github.io/RFID-Smart-Attendance-System/). Clean-browser visual and responsive QA remains open. The dashboard still uses illustrative preview data and is not connected to either backend.
 
-## 2. Document map
+The original Apps Script backend remains a legacy prototype. Its 5/5 simulated smoke assertions passed, but no public Apps Script web-app endpoint was deployed or tested. The current firmware does not call that v1 API; it targets the Supabase endpoint documented by Attendly-Web.
 
-| Document | Purpose |
-|---|---|
-| [Project Definition](project-definition.md) | Scope, objectives, system context and success criteria |
-| [System Requirements](requirements.md) | Functional and non-functional requirements |
-| [Attendance Workflow](attendance-workflow.md) | Scan policy, edge cases and feedback semantics |
-| [Data Design](data-design.md) | Students registry and append-only event schema |
-| [Backend API Contract](backend-api-contract.md) | Device-to-backend request and response interface |
-| [Firmware Architecture](firmware-architecture.md) | ESP8266 firmware modules and runtime behavior |
-| [Backend Architecture](backend-architecture.md) | Apps Script processing and data-access design |
-| [Backend Smoke Test Report](backend-smoke-test-report.md) | Executed test cases, exact outcomes, debugging history and remaining gaps |
-| [Reference Implementation Review](reference-implementation-review.md) | Cross-check of the uploaded tutorial ZIP against maintained backend |
-| [Backend Deployment Guide](../backend/DEPLOYMENT.md) | Setup, private configuration, deployment and verification procedure |
-| [Engineering Decision Log](decisions/decision-log.md) | Agreed decisions and unresolved design choices |
-| [Hardware Equipment Inventory](../hardware/equipment-inventory.md) | Component status and hardware release checklist |
+## 2. Workstream status
 
-## 3. Workstream status
-
-| Workstream | Status | Exit condition |
+| Workstream | Current status | Exit condition |
 |---|---|---|
-| Project concept and scope | Defined | Team confirms baseline |
-| Attendance policy | Agreed | Changes recorded through decision log |
-| Requirements | Initial baseline | Review and traceability to tests |
-| Equipment procurement | Awaiting team confirmation | Actual item statuses recorded |
-| Physical component inspection | Pending | Models, markings and electrical requirements verified |
-| Hardware architecture and circuit | Blocked pending inspection | Diagram matches verified working hardware |
-| Firmware architecture | Defined | Review against reference and hardware constraints |
-| Firmware implementation | Not verified as implemented | Code builds and device behavior demonstrated |
-| Backend API contract | Implemented in source; five core smoke scenarios passed | Remaining contract tests and live endpoint verification |
-| Backend architecture | Implemented in Apps Script project; core smoke tests passed | Deployment and operational verification |
-| Backend source | Committed to repository and copied into Apps Script project | Source/deployment parity maintained |
-| Google Sheets workspace | Created; required headers visually verified | Controlled data handling and operational checks |
-| Backend smoke testing | **5/5 assertions passed** | Expand coverage to authorization, malformed requests, concurrency and timezone |
-| Backend web-app deployment | Not deployed; deployment runbook and live test helper prepared | Deploy and verify HTTPS endpoint |
-| End-to-end integration | Pending | Device-to-sheet flow demonstrated |
-| Testing and evidence | Initial smoke-test report committed | Complete contract, hardware and acceptance evidence |
-| Project dashboard source | React + TypeScript dashboard implemented under web/; production build passed in GitHub Actions | Publish through GitHub Pages and complete browser QA |\n| Project website deployment | Blocked by repository Pages configuration | Enable GitHub Pages with GitHub Actions, rerun workflow and verify published site |
-| Presentation and submission | Planned | Evidence and final materials reviewed |
+| Project definition, requirements and attendance rules | Documented | Team/owner review |
+| Legacy Apps Script source | Implemented in Apps Script project and repository | Retain as prototype history; no current firmware dependency |
+| Legacy Google Sheets workspace | Created; headers checked | No real data until privacy/operations approval |
+| Legacy backend smoke tests | 5/5 synthetic scenarios passed | Additional legacy tests only if prototype is retained for demonstration |
+| Legacy Apps Script HTTPS deployment | Not deployed | Not required for current firmware path |
+| Firmware architecture | Updated to match current Supabase device protocol | Physical review against actual components |
+| ESP8266 firmware source | Implemented in `firmware/src/main.cpp` | Review and test on actual board |
+| Firmware compile | **Passed** in Firmware CI run #2 | Keep CI green on future changes |
+| Local device configuration | Template provided; local `secrets.h` not committed | Fill with provisioned device ID/token, Wi-Fi and verified TLS root CA |
+| Physical circuit | Not verified | Inspect board/modules and validate safe wiring |
+| RC522 card read | Not physically verified | Demonstrate stable UID reads |
+| Live device-to-Supabase request | Not verified | Provision device in Attendly-Web and send a real test scan |
+| Hardware-in-loop attendance | Not performed | IN/OUT/rejection behavior verified against live web register |
+| Dashboard source | React/Vite dashboard preview implemented | Responsive, accessibility and browser QA |
+| GitHub Pages deployment | Workflow run #5 completed successfully | Open URL and verify clean-browser rendering |
+| Submission evidence | Incomplete | Capture honest firmware build, dashboard and physical test evidence |
 
-## 4. Completed milestones
+## 3. Verified milestones
 
-- [x] Public repository created.
-- [x] Project concept and scope baseline documented.
-- [x] Attendance workflow and business rules defined.
-- [x] Logical data model documented.
-- [x] Device/backend API contract documented.
-- [x] Firmware architecture documented.
-- [x] Backend architecture documented.
-- [x] Uploaded RFID tutorial source cross-checked against maintained backend.
-- [x] Google Apps Script project created.
-- [x] Standalone backend source copied into Apps Script `Code.gs`.
-- [x] Private Script Properties configured.
-- [x] Students and Attendance sheets created; headers visually checked.
-- [x] Sheet initialization function completed without an execution error.
-- [x] Five backend smoke-test assertions passed.
-- [x] Smoke-test execution output and debugging history recorded in the repository.\n- [x] Live HTTPS endpoint test helper and deployment test plan prepared in the repository.
-- [x] Project README and collaboration guidance added.\n- [x] Initial responsive project overview source retained under docs/.\n- [x] React + TypeScript dashboard added under web/ with six interactive views.\n- [x] GitHub Actions TypeScript check and Vite production build passed.\n- [x] GitHub Pages workflow updated to publish web/dist.\n- [x] Website deployment and QA guide updated for the dashboard.
+- [x] Requirements, attendance rules, data design and legacy backend architecture documented.
+- [x] Apps Script source copied to the project and configured using private Script Properties.
+- [x] Google Sheets Students and Attendance tabs created and headers checked.
+- [x] Five synthetic Apps Script smoke scenarios passed (first IN, idempotent retry, OUT, daily limit and unknown card).
+- [x] React/Vite project dashboard implemented under `web/`.
+- [x] GitHub Actions dashboard build and Pages deployment workflow completed successfully in run #5.
+- [x] ESP8266 PlatformIO project created with pinned toolchain and library versions.
+- [x] Firmware source implements RC522 UID capture, UUID idempotency, NTP timestamp, per-device bearer authentication, TLS trust-anchor requirement, bounded retries and server-confirmed feedback.
+- [x] Firmware CI compiled the NodeMCU target successfully in run #2.
+- [x] README and API docs distinguish the hardware repository from Attendly-Web and label Apps Script v1 as legacy.
 
-## 5. Next milestones
+## 4. Current firmware contract
 
-- [ ] Deploy Apps Script as a web application using reviewed access settings.
-- [ ] Test the live HTTPS endpoint with controlled requests.
-- [ ] Test invalid secret, unregistered device, malformed JSON and unsupported API version.
-- [ ] Test inactive-card rejection, concurrency, timeout/retry reconciliation and timezone boundaries.
-- [ ] Confirm actual equipment status and update the inventory.
-- [ ] Inspect hardware and verify the circuit against the received components.
-- [ ] Implement and compile firmware.
-- [ ] Demonstrate device-to-backend-to-Sheets integration.
-- [ ] Enable GitHub Pages using GitHub Actions in repository Settings → Pages.\n- [ ] Rerun the deployment workflow after Pages is enabled.\n- [ ] Verify the published dashboard at desktop, tablet and mobile sizes; check navigation and interactions.
-- [ ] Review presentation and final submission evidence.
-- [ ] Verify team member names, roll numbers and GitHub handles before publishing them.
+The current firmware posts to:
 
-## 6. Reporting rules
+```text
+https://naueetpouqmhchyepxix.supabase.co/functions/v1/attendance-scan
+```
 
-- **Defined** means the design is documented.
-- **Implemented** means corresponding code or configuration exists.
-- **Verified** means a documented test demonstrates the expected result.
-- **Deployed** means the service has been published to its target runtime.
-- **Integrated** means connected components have been exercised together.
-- **Blocked** must identify the dependency.
-- **Future scope** must not be presented as a current capability.
+It sends the provisioned device UUID, one request UUID per physical presentation, normalized RFID UID, UTC ISO-8601 timestamp and firmware version. Authentication is a unique per-device bearer credential. The Supabase backend is authoritative for student lookup and attendance state.
 
-Update this document when a meaningful milestone changes. Record test evidence and implementation status rather than changing labels based on intention.
+See:
+- [Firmware setup](../firmware/README.md)
+- [Firmware architecture](firmware-architecture.md)
+- [Attendly-Web RFID protocol](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/RFID_PROTOCOL.md)
+
+The legacy `backend-api-contract.md` describes Apps Script v1 only. It is not used by current firmware.
+
+## 5. Remaining work before a real hardware demonstration
+
+1. Inspect the exact NodeMCU and RC522 board revisions.
+2. Confirm safe 3.3V power, ground, SPI pinout, LED resistor and power budget.
+3. Obtain/verify the correct root CA certificate for the live Supabase endpoint; keep it in local ignored configuration.
+4. Complete Attendly-Web Auth and institution onboarding so a device can be provisioned.
+5. Provision a device and store its one-time bearer credential in local `firmware/include/secrets.h`.
+6. Flash the firmware and inspect serial output.
+7. Test known/unknown cards, leading-zero UID, IN/OUT, daily limit, revoked device, Wi-Fi loss, NTP failure, invalid TLS and uncertain retry.
+8. Verify that a retried scan uses the same request ID and never creates duplicate attendance.
+9. Verify the accepted events in the Attendly-Web attendance register.
+10. Open the GitHub Pages dashboard in a clean browser and complete responsive/keyboard QA.
+11. Capture genuine photos/videos and logs only after the physical checks pass.
+
+## 6. Cross-repository boundary
+
+- **Attendly-Web:** [GitHub repository](https://github.com/Imhamza86/Attendly-Web) · [Vercel deployment](https://attendly-web-imhamza86.vercel.app) · [Roadmap](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/ROADMAP.md) · [RFID protocol](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/RFID_PROTOCOL.md)
+- **Hardware repository:** [GitHub repository](https://github.com/Imhamza86/RFID-Smart-Attendance-System) · [GitHub Pages dashboard](https://imhamza86.github.io/RFID-Smart-Attendance-System/)
+
+Do not duplicate the web application or its database schema in this repository. Do not place Supabase service-role keys, Edge Function secrets or user credentials in firmware or the dashboard.
+
+## 7. Reporting rules
+
+- **Designed:** architecture/documentation exists.
+- **Implemented:** source code exists.
+- **Build-verified:** automated compile completed successfully.
+- **Deployed:** provider reports a successful deployment.
+- **Live-verified:** a real request or page was opened and checked.
+- **Integrated:** connected components were exercised together.
+- **Hardware-verified:** the actual board and peripherals were physically tested.
+
+A successful compile is not a hardware test; a successful Pages workflow is not visual QA; a simulated Apps Script test is not a live device integration.

@@ -1,159 +1,168 @@
 # Firmware Architecture
 
-> **Status:** Approved design baseline for implementation planning  
-> **Target:** ESP8266 NodeMCU-class board; exact variant pending inspection  
-> **Development environment:** Arduino IDE-compatible project structure  
-> **Implementation status:** Not yet implemented or hardware-tested
+**Target:** ESP8266 NodeMCU + RC522/MFRC522 reader  
+**Build system:** PlatformIO / ESP8266 Arduino framework  
+**Source:** `firmware/src/main.cpp`  
+**Status:** Firmware source implemented; NodeMCU PlatformIO compile passed in [Firmware CI run #2](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). Physical hardware, TLS trust-anchor configuration and hardware-in-loop behavior remain unverified.
 
-## 1. Purpose
-This document defines the proposed firmware structure and runtime behavior for the RFID attendance device. It follows the reference build's ESP8266, RC522, Wi-Fi and Google Sheets integration approach while separating responsibilities and defining failure-safe behavior.
+## 1. System boundary
 
-Hardware pin assignments, exact library versions and board-specific electrical details are intentionally deferred until the actual components are inspected.
+The firmware is a thin RFID capture and transport client. It does not decide student identity, institution, attendance date or IN/OUT state.
+
+The current target is the Attendly-Web Supabase device protocol:
+
+```text
+RC522 → ESP8266 → validated HTTPS
+     → /functions/v1/attendance-scan
+     → Supabase attendance transaction
+     → authoritative response
+```
+
+The older Google Apps Script/Sheets v1 contract is retained as a historical prototype. The current firmware does not send its `apiKey`, `apiVersion` or `deviceId` string payload.
 
 ## 2. Firmware responsibilities
-The firmware is responsible for:
-- initializing the RFID reader, network interface and feedback outputs;
-- detecting a new card presentation and reading its UID;
-- normalizing the UID as text;
-- creating and retaining a request ID for the scan;
-- connecting to Wi-Fi and sending the API request over HTTPS;
-- parsing the backend response;
-- controlling LEDs and buzzer based on the confirmed outcome;
-- preventing a continuously held card from creating repeated independent requests;
-- recovering from transient network conditions without falsely reporting success.
 
-The firmware is not authoritative for student registration, attendance type, institutional date/time or final event persistence.
+- Initialize the SPI bus and RC522 reader.
+- Detect a card presentation and normalize its UID to uppercase hexadecimal, preserving leading zero bytes.
+- Create one UUID request ID for each distinct card presentation.
+- Connect to Wi-Fi with a bounded timeout.
+- Synchronize the clock with NTP and send a UTC ISO-8601 timestamp.
+- Authenticate with a unique provisioned device bearer credential over TLS.
+- Send the exact request fields required by Attendly-Web.
+- Parse the server response and show success only for `RECORDED_IN` or `RECORDED_OUT`.
+- Reuse the same request ID for bounded retries after transport errors, rate limits or uncertain server errors.
+- Wait for card removal before arming another physical presentation.
+- Never print the raw UID or device token to the serial log.
 
-## 3. Proposed source layout
-An Arduino IDE-compatible sketch can be organized as follows:
+## 3. Source layout
 
-~~~text
+```text
 firmware/
-└── RFID_Smart_Attendance/
-    ├── RFID_Smart_Attendance.ino
-    ├── Config.h
-    ├── RfidManager.h
-    ├── RfidManager.cpp
-    ├── NetworkManager.h
-    ├── NetworkManager.cpp
-    ├── AttendanceApi.h
-    ├── AttendanceApi.cpp
-    ├── RequestId.h
-    ├── RequestId.cpp
-    ├── Feedback.h
-    ├── Feedback.cpp
-    ├── secrets.example.h
-    └── README.md
-~~~
+├── include/
+│   └── secrets.example.h
+├── src/
+│   └── main.cpp
+├── platformio.ini
+├── .gitignore
+└── README.md
+```
 
-A local secrets.h may be created from the example file, but must be ignored by Git. Do not commit Wi-Fi credentials, API secrets or a private deployment URL.
+Create a local `include/secrets.h` from the example. It is ignored by Git and contains Wi-Fi details, the provisioned device UUID/token and the TLS root CA trust anchor.
 
-### Module responsibilities
-| Module | Responsibility |
-|---|---|
-| Main sketch | Setup, loop and coordination of states |
-| Config | Non-secret defaults, device ID and configuration constants |
-| RfidManager | Reader initialization, UID reading and card-removal detection |
-| NetworkManager | Bounded Wi-Fi connection and connection-state reporting |
-| AttendanceApi | HTTPS request creation, transmission, timeout and JSON response parsing |
-| RequestId | Unique scan request identifiers and retry identity |
-| Feedback | LED and buzzer output patterns |
+## 4. Pin map
 
-Keep interfaces small. Avoid putting attendance policy or student identity logic in the firmware.
+The current code uses the proposed NodeMCU mapping from the RFID protocol document. Confirm the exact board revision and wiring before powering the circuit.
 
-## 4. Runtime state model
-| State | Purpose | Exit condition |
+| Signal | NodeMCU pin | Notes |
 |---|---|---|
-| BOOT | Start the controller | Runtime begins |
-| INITIALIZE | Initialize modules and outputs | Required modules report ready |
-| IDLE | Wait for a new card | New card detected |
-| READ_CARD | Read and normalize UID | Valid UID or read failure |
-| CREATE_REQUEST | Generate Request_ID | Request prepared |
-| CONNECT_NETWORK | Check/connect to Wi-Fi with bounded wait | Connected or timeout |
-| SEND_REQUEST | Submit HTTPS JSON request | Response or transport timeout |
-| PROCESS_RESPONSE | Validate JSON and application result | Confirmed success, rejection or uncertain result |
-| FEEDBACK | Indicate the actual outcome | Feedback sequence complete |
-| WAIT_FOR_REMOVAL | Require card removal before re-arming | Card no longer detected |
-| RECOVERY | Handle initialization/network errors | Retry condition or safe idle state |
+| RC522 SS/SDA | D2 | SPI chip select |
+| RC522 RST | D1 | Reset |
+| RC522 SCK | D5 | SPI clock |
+| RC522 MISO | D6 | SPI MISO |
+| RC522 MOSI | D7 | SPI MOSI |
+| RC522 VCC | 3V3 | RC522 is 3.3V only |
+| RC522 GND | GND | Common ground |
+| Green success LED | D0 | External LED with suitable series resistor |
+| Error indicator | D4 / onboard LED | Active-low NodeMCU LED |
 
-Use non-blocking or bounded operations wherever practical. Avoid infinite connection loops and long delays that prevent the reader from being serviced.
+LCD and buzzer outputs are not driven by this first firmware build. Their voltage/current and pin mapping must be verified from the actual modules before adding them.
 
-## 5. Scan lifecycle
-1. Detect a new card presentation.
-2. Read the UID and convert it to a normalized uppercase hexadecimal string, preserving leading zero bytes.
-3. Create one Request_ID for that physical presentation.
-4. Check network availability.
-5. Submit the versioned JSON request defined in [Backend API Contract](backend-api-contract.md).
-6. Parse and validate the response body.
-7. For RECORDED_IN or RECORDED_OUT with ok=true, activate green feedback.
-8. For a definitive rejection, activate red rejection feedback and do not automatically retry.
-9. For a timeout or uncertain response, preserve the same Request_ID for bounded reconciliation.
-10. Wait until the card is removed before accepting a new presentation.
+## 5. Request contract
 
-The firmware must not decide IN versus OUT locally.
+POST to:
 
-## 6. Request identity and retry behavior
-Each distinct submitted scan requires a unique Request_ID. The planned composition is:
+```text
+https://naueetpouqmhchyepxix.supabase.co/functions/v1/attendance-scan
+```
 
-~~~text
-DEVICE_ID + BOOT_SESSION_ID + SCAN_COUNTER
-~~~
+Headers:
+- `Content-Type: application/json`
+- `Authorization: Bearer <per-device credential>`
 
-The boot-session identifier must prevent collisions across restarts. The exact generation and persistence strategy remains an implementation decision and must be tested. The counter increments for each new physical scan request.
+JSON body:
+- `deviceId`: provisioned device UUID
+- `requestId`: UUID for one physical presentation
+- `rfidUid`: normalized hexadecimal UID string
+- `sentAt`: UTC ISO-8601 timestamp with timezone marker
+- `firmwareVersion`: semantic version string
 
-If a request times out after the backend may have written an event, a retry must use the same Request_ID and identical scan identity. Never create a new ID for an uncertain retry.
+The backend validates device state, credential, timestamp freshness and request identity, then derives the attendance event. It enforces per-device rate limits and atomic IN/OUT processing.
 
-A power loss can destroy a pending in-memory request. Recovery of a request across sudden power loss is not claimed in this baseline unless a persistent pending-request mechanism is implemented and tested.
+## 6. Runtime state flow
 
-## 7. Network and API behavior
-- Use HTTPS and retain certificate validation.
-- Use bounded connection and response timeouts.
-- Check both transport outcome and the JSON application-level result.
-- Treat malformed JSON, missing required response fields and unexpected codes as unconfirmed/error outcomes.
-- Retry only transient/uncertain outcomes, using the same Request_ID and a bounded retry policy.
-- Do not automatically retry definitive rejections such as UNKNOWN_CARD, INACTIVE_CARD or DAILY_LIMIT_REACHED.
-- Do not store an offline attendance queue in the current baseline.
-- Do not log secrets or full private student information.
+1. **BOOT** — initialize serial output and status LEDs.
+2. **CONFIG_CHECK** — fail closed if local credentials or TLS trust anchor are missing.
+3. **INITIALIZE_READER** — initialize SPI and RC522.
+4. **IDLE** — wait for a new card.
+5. **READ_UID** — normalize UID in memory.
+6. **CREATE_REQUEST** — generate a UUID once.
+7. **CONNECT_WIFI** — bounded connection attempt.
+8. **SYNC_TIME** — obtain a current UTC timestamp; fail closed if unavailable.
+9. **SEND_SCAN** — submit HTTPS JSON with device bearer authentication.
+10. **PROCESS_RESPONSE** — accept only explicit server-confirmed IN/OUT codes.
+11. **RETRY_OR_FINISH** — retry transient/uncertain results with the same request ID; definitive 4xx rejections are not retried.
+12. **FEEDBACK** — green only for accepted; error indication for rejected or unconfirmed.
+13. **WAIT_FOR_REMOVAL** — prevent a held card from creating repeated independent scans.
 
-TLS certificate configuration on the selected ESP8266 core must be verified during implementation. Do not use insecure TLS bypasses to make a request succeed.
+## 7. Idempotency and time
 
-## 8. Feedback contract
-| Outcome | LED | Buzzer |
-|---|---|---|
-| Confirmed RECORDED_IN | Green | Success pattern |
-| Confirmed RECORDED_OUT | Green | Success pattern |
-| Definitive rejection | Red | Rejection pattern |
-| Wi-Fi unavailable | Red | Error pattern |
-| Timeout / malformed response | Red | Error pattern |
-| Reader initialization failure | Red/error indication if outputs are available | Error pattern if safe |
+- A new UUID is generated for each new physical presentation.
+- The UUID remains unchanged across all retries for that scan.
+- The UTC timestamp is refreshed on each retry so a delayed retry can still pass the backend freshness window; the request ID and UID remain unchanged.
+- The backend is authoritative for attendance date/time and IN/OUT state.
+- Device clock must be synchronized before a request is sent.
+- Firmware never treats a timeout or network transmission as proof of attendance.
 
-Exact durations, patterns, polarity and drive circuitry must be selected after hardware inspection and verified on the assembled board. A buzzer must not be driven directly from a GPIO if its current requirements exceed the pin's safe capability.
+## 8. TLS and credentials
 
-## 9. Configuration and secret handling
-Configuration will include device identifier, Wi-Fi SSID/password, Apps Script HTTPS endpoint, prototype API shared secret, request timeout/retry settings and feedback timing settings.
+- TLS certificate validation is mandatory. The firmware uses a BearSSL trust anchor supplied in the ignored local secrets header.
+- There is no `setInsecure()` fallback.
+- Device UUID is an identifier, not a secret.
+- The bearer credential is unique per device and should be provisioned, rotated or revoked from Attendly-Web.
+- Never log the bearer token, raw UID, Wi-Fi password or full private response payload.
+- ESP8266 flash can be physically extracted; this is a residual hardware security risk.
 
-Keep private values in a local ignored secrets.h or equivalent local configuration. Commit only secrets.example.h with placeholders. Never place secrets in screenshots, logs, website source or example payloads.
+## 9. Feedback behavior
 
-## 10. Dependencies
-The likely implementation uses the ESP8266 Arduino core, an MFRC522-compatible library, core Wi-Fi/TLS/HTTP facilities and a JSON parser such as ArduinoJson. Exact libraries and versions are not frozen until the actual board/core version and compilation environment are confirmed.
+| Server/transport result | Green LED | Error LED |
+|---|---:|---:|
+| `ok=true`, `RECORDED_IN` | Yes | No |
+| `ok=true`, `RECORDED_OUT` | Yes | No |
+| Definitive rejection (unknown/inactive/limit/revoked) | No | Brief |
+| Wi-Fi/NTP/TLS failure | No | Error pattern |
+| Timeout, 5xx or unconfirmed result | No | Error pattern |
 
-Record selected library names and versions in firmware setup documentation when implementation begins.
+The current implementation does not drive a buzzer. Add it only after identifying the active/passive type, current requirement, driver circuit and safe GPIO.
 
-## 11. Diagnostics
-Serial diagnostics should report useful state transitions and error categories without printing Wi-Fi passwords, API secrets or unnecessary personal data. UID logging should be disabled or restricted in public/demo builds.
+## 10. Build and verification
 
-## 12. Verification plan
-Before marking firmware implemented or verified, test:
-- successful reader initialization and compatible UID reads;
-- UID normalization including leading zero bytes;
-- card held against reader does not create repeated independent scans;
-- new presentation creates a new Request_ID;
-- retry preserves the same Request_ID;
-- successful IN and OUT responses activate green feedback;
-- unknown/inactive/daily-limit rejections activate red feedback;
-- Wi-Fi loss and server timeout never activate success feedback;
-- malformed/unexpected JSON is handled safely;
-- TLS validation remains enabled;
-- firmware compiles for the exact inspected board.
+Run:
 
-No hardware pin map or test result is asserted by this design document.
+```bash
+cd firmware
+pio run
+```
+
+The pinned PlatformIO CI job compiles the `nodemcuv2` target. A green compile proves source/build compatibility only; it does not prove the physical circuit or network behavior.
+
+Before marking hardware integration complete:
+- [ ] Inspect exact NodeMCU and RC522 revisions.
+- [ ] Verify power, ground, SPI wiring and LED resistor.
+- [ ] Install the verified root CA trust anchor.
+- [ ] Provision a device in Attendly-Web and store its one-time token locally.
+- [ ] Flash the board and review serial startup output.
+- [ ] Verify supported card reads and leading-zero UID normalization.
+- [ ] Verify accepted IN and OUT produce green feedback.
+- [ ] Verify unknown/inactive/revoked devices never produce green feedback.
+- [ ] Simulate response loss and verify the same request ID is retried.
+- [ ] Verify invalid TLS, NTP failure, Wi-Fi loss and timeout fail closed.
+- [ ] Confirm resulting attendance appears in the Attendly-Web register.
+
+## 11. Known limitations
+
+- No physical hardware test has been performed yet.
+- TLS root certificate still needs to be supplied and verified locally.
+- Device provisioning requires an active Attendly institution; that onboarding path remains a separate web release gate.
+- No offline attendance queue is implemented.
+- LCD and buzzer are not integrated in this firmware version.
+- Firmware OTA, signed update integrity and secure-element support are out of scope.

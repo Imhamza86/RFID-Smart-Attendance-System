@@ -1,0 +1,9 @@
+# Local Wi-Fi/device credentials and TLS trust material
+secrets.h
+
+# PlatformIO build and IDE artifacts
+.pio/
+.vscode/
+.idea/
+*.elf
+*.bin

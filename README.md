@@ -1,282 +1,126 @@
-# RFID Smart Attendance Management System
+# RFID Smart Attendance System
 
 ![Project](https://img.shields.io/badge/project-academic%20prototype-blue)
 ![Controller](https://img.shields.io/badge/controller-ESP8266-informational)
-![Backend](https://img.shields.io/badge/backend-Google%20Apps%20Script-4285F4)
-![Storage](https://img.shields.io/badge/storage-Google%20Sheets-34A853)
-![Verification](https://img.shields.io/badge/backend%20smoke%20tests-5%2F5%20passed-success)
+[![Firmware CI](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/workflows/firmware.yml)
+[![Website deployment](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions)
 
-A Wi-Fi-connected RFID attendance prototype built around an ESP8266-class controller, an RC522-compatible RFID reader, Google Apps Script and Google Sheets. The system is designed to identify registered cards, apply a controlled daily IN/OUT sequence, and retain accepted attendance events in an append-only log.
+An academic RFID attendance project with a separate hardware/firmware repository and a companion web platform. This repository owns the ESP8266 + RC522 firmware, hardware documentation, legacy Apps Script prototype and a project dashboard preview.
 
-> **Project stage:** Backend source is configured in a Google Apps Script project and its five-scenario smoke test has passed. The web app has **not** yet been deployed, and physical hardware integration has **not** yet been demonstrated. This repository distinguishes implemented and verified work from planned work.
+> **Status — 21 December 2026:** the ESP8266 firmware source has been added and the PlatformIO NodeMCU build passed in [Firmware CI run #2](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). The dashboard's GitHub Pages deployment workflow also completed successfully in [run #5](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50470506469). The physical board, TLS trust configuration, real reader scans and hardware-in-loop integration have **not** yet been verified. The legacy Apps Script backend passed 5/5 simulated smoke tests, but its public endpoint was not deployed.
 
-## Contents
+## Two separate repositories, one project
 
-- [Overview](#overview)
-- [Project goals](#project-goals)
-- [System architecture](#system-architecture)
-- [Attendance rules](#attendance-rules)
-- [Technology stack](#technology-stack)
-- [Repository structure](#repository-structure)
-- [Backend implementation and verification](#backend-implementation-and-verification)
-- [Current status](#current-status)
-- [Setup documentation](#setup-documentation)
-- [Security and privacy](#security-and-privacy)
-- [Known limitations](#known-limitations)
-- [Team and collaboration](#team-and-collaboration)
-- [Contribution workflow](#contribution-workflow)
-- [Suggested repository topics](#suggested-repository-topics)
-- [License](#license)
+| Repository | Owns | Deployment |
+|---|---|---|
+| [Attendly-Web](https://github.com/Imhamza86/Attendly-Web) | Staff web app, Supabase database, Auth, attendance engine, reports, device registry and scan API | [Vercel deployment](https://attendly-web-imhamza86.vercel.app) |
+| **This repository** | ESP8266/RC522 firmware, circuit and component documentation, hardware validation, legacy backend prototype and project dashboard | [GitHub Pages dashboard](https://imhamza86.github.io/RFID-Smart-Attendance-System/) |
 
-## Overview
+They are maintained, tested and deployed independently. The hardware website is a project dashboard/preview; it is not the staff application, device API or live attendance database.
 
-The project aims to replace a manual attendance step with a card-based workflow:
-
-1. A student presents a registered RFID card to the reader.
-2. The controller reads the card UID.
-3. The controller sends a versioned JSON request to the backend over HTTPS.
-4. The backend validates the request, device and card registration.
-5. The backend determines whether the accepted event is IN or OUT.
-6. The backend appends the accepted event to Google Sheets.
-7. The device is intended to show success or rejection feedback only after interpreting the backend response.
-
-The backend is the authority for student identity, attendance state, event IDs and timestamps. The device must not decide or submit authoritative attendance data.
-
-## Project goals
-
-- Build a practical RFID-based attendance prototype using accessible hardware and cloud services.
-- Keep card registration separate from the attendance event history.
-- Enforce a predictable daily IN/OUT sequence.
-- Prevent duplicate accepted writes when a request is retried.
-- Keep attendance timestamps server-generated.
-- Make implementation decisions, test outcomes, limitations and engineering changes auditable.
-- Keep private student information and deployment credentials out of public source control.
-
-## System architecture
+## Current target architecture
 
 ```text
 RFID card
-   |
-   v
-RC522-compatible reader
-   |
-   v
-ESP8266 controller
-   |  HTTPS POST / JSON
-   v
-Google Apps Script web application
-   |
-   +--> Request validation
-   +--> Device authorization
-   +--> Request-ID idempotency check
-   +--> Registered-card lookup
-   +--> Daily IN/OUT state validation
-   +--> Server-side locking
-   +--> Event creation and append
-   |
-   v
-Google Sheets workbook
-   |-- Students registry
-   |-- Attendance event log
+   ↓
+RC522 reader
+   ↓ SPI
+ESP8266 NodeMCU firmware
+   ↓ HTTPS + per-device bearer token
+Attendly-Web / Supabase attendance-scan Edge Function
+   ↓
+Supabase Postgres (tenant-scoped, idempotent attendance)
+   ↓
+Attendly-Web staff workspace and reports
 ```
 
-The project website/documentation is a separate presentation layer. It is not the attendance API or data store.
+The current firmware targets the device contract in [Attendly-Web's RFID protocol](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/RFID_PROTOCOL.md). It sends the provisioned device UUID, request UUID, normalized card UID, UTC timestamp and firmware version. The backend derives the student, institution, attendance date and IN/OUT event. A green success indication is permitted only after a server-confirmed response.
 
-## Attendance rules
+### Legacy Apps Script prototype
 
-| Condition for a student on the institutional day | Backend action |
-|---|---|
-| No accepted event yet | Record IN |
-| One valid IN event exists | Record OUT |
-| IN and OUT already exist | Reject further scans |
-| Card UID is unknown | Reject |
-| Card is registered but inactive | Reject |
-| Same accepted Request ID is retried | Return the original result; do not append again |
-| Network outcome is uncertain | Client must reconcile using the same Request ID |
+The earlier ESP8266 → Google Apps Script → Google Sheets design remains in this repository as a documented prototype and test artifact. Its v1 shared-secret payload is **not** the contract used by the new firmware. Do not deploy both backends as if they were one system, and do not point the current firmware at the old Apps Script endpoint.
 
-Additional rules:
-
-- The backend generates the attendance date and timestamp using its configured timezone.
-- IN and OUT are separate append-only event rows.
-- If the student does not scan on exit, OUT remains unrecorded. The system does not invent an exit time.
-- A single reader infers IN/OUT from scan order; it does not physically detect direction of movement.
-- A held card must not generate multiple independent scan requests.
-
-## Technology stack
-
-| Layer | Technology | Purpose |
-|---|---|---|
-| Controller | ESP8266 NodeMCU-class board (planned hardware baseline) | Wi-Fi and reader control |
-| RFID | RC522 / MFRC522-compatible 13.56 MHz reader (planned hardware baseline) | Card UID reading |
-| Firmware | Arduino IDE and ESP8266 Arduino core (planned) | Embedded application |
-| Reader library | MFRC522 library (planned) | RFID interface |
-| Transport | HTTPS + JSON POST | Device/backend communication |
-| Backend | Google Apps Script | Validation and attendance rules |
-| Data store | Google Sheets | Student registry and event history |
-| Version control | Git and GitHub | Source, decisions, evidence and collaboration |
-
-Exact board/module variants, wiring, pin assignments and library versions remain subject to physical component inspection and testing.
+The original Apps Script `doPost` smoke test passed 5/5 scenarios in the Apps Script editor. It did not test a deployed HTTPS endpoint or physical hardware.
 
 ## Repository structure
 
 ```text
 .
-├── .github/
-│   └── CODEOWNERS
-├── backend/
-│   ├── Code.gs
-│   ├── Config.gs
-│   ├── RequestValidator.gs
-│   ├── DeviceAuth.gs
-│   ├── StudentRepository.gs
-│   ├── AttendanceRepository.gs
-│   ├── AttendanceService.gs
-│   ├── Standalone.gs
-│   ├── appsscript.json
-│   └── DEPLOYMENT.md
-├── documentation/
-│   ├── decisions/
-│   │   └── decision-log.md
-│   ├── project-definition.md
-│   ├── project-status.md
-│   ├── requirements.md
-│   ├── attendance-workflow.md
-│   ├── data-design.md
-│   ├── backend-api-contract.md
-│   ├── backend-architecture.md
-│   ├── firmware-architecture.md
-│   ├── reference-implementation-review.md
-│   └── backend-smoke-test-report.md
-├── hardware/
-│   └── equipment-inventory.md
-└── README.md
+├── backend/                 # Legacy Google Apps Script prototype
+├── documentation/           # Requirements, decisions, API history and QA
+├── firmware/                # PlatformIO ESP8266 firmware
+│   ├── include/
+│   │   └── secrets.example.h
+│   ├── src/main.cpp
+│   └── platformio.ini
+├── hardware/                # Equipment inventory and circuit evidence
+└── web/                     # Separate project dashboard preview (React/Vite)
 ```
 
-The modular backend files are the maintained source organization. `backend/Standalone.gs` is the synchronized single-file bundle for copying into a new Apps Script project. Do not paste the modular files and the standalone bundle together into the same Apps Script project; that would duplicate function definitions.
+## Firmware build
 
-## Backend implementation and verification
+Requirements: PlatformIO Core. From the repository root:
 
-### Implemented in the Apps Script project
+```bash
+cd firmware
+pio run
+```
 
-- A Google Apps Script project was created for the backend.
-- The standalone backend source was copied into its `Code.gs` editor file.
-- Script Properties were configured privately for the spreadsheet ID, shared secret and allowed device ID.
-- The workspace-creation function created the `Students` and `Attendance` sheets.
-- The sheet names and column headers were visually checked.
-- The sheet initialization function completed without an execution error.
-- A separate `BackendTest.gs` file was used for smoke testing, leaving the backend source file untouched.
+The same build runs in GitHub Actions. See [firmware setup](firmware/README.md) for local configuration, TLS trust-anchor requirements, the proposed pin map and verification checklist.
 
-### Smoke-test result
-
-**5 of 5 checks passed** in the Apps Script editor on 19 December 2026.
-
-| Test | Expected result | Observed result |
-|---|---|---|
-| First valid scan | Record IN | PASS |
-| Retry with the same Request ID | Return original event; no duplicate | PASS |
-| Second valid scan | Record OUT | PASS |
-| Third scan | Reject with daily limit | PASS |
-| Unknown card | Reject without attendance | PASS |
-
-The run completed successfully and produced two synthetic accepted attendance events (IN and OUT) in the test spreadsheet. The exact execution output and test context are recorded in [Backend Smoke Test Report](documentation/backend-smoke-test-report.md).
-
-**Scope of this evidence:** the smoke test invoked the Apps Script `doPost` handler directly with a simulated request object. It verifies core backend behavior in the Apps Script runtime. It does **not** prove that a deployed public HTTPS web-app URL works, that an ESP8266 can reach it, or that physical RFID hardware is operational.
-
-## Current status
-
-| Workstream | Current status |
-|---|---|
-| Project scope and attendance rules | Documented and agreed |
-| Backend source | Committed and copied into Apps Script |
-| Google Sheets workspace | Created; required headers verified |
-| Backend smoke test | 5/5 scenarios passed |
-| Web app deployment | Pending |
-| Live HTTPS endpoint verification | Pending |
-| Firmware implementation/build | Pending |
-| Physical circuit and reader test | Pending component receipt/inspection |
-| Device-to-backend integration | Pending |
-| Website | Planned |
-| Final demonstration and submission evidence | Pending |
-
-See [Project Status](documentation/project-status.md) for the detailed workstream tracker and exit conditions.
-
-## Setup documentation
-
-Do not guess deployment settings from the README. Follow the maintained [Backend Deployment Guide](backend/DEPLOYMENT.md), which covers:
-
-- Apps Script project setup;
-- spreadsheet creation and expected headers;
-- private Script Properties;
-- timezone configuration;
-- web-app deployment considerations;
-- controlled acceptance testing;
-- operational and security precautions.
-
-The [Backend API Contract](documentation/backend-api-contract.md) defines the request and response schema. The [Backend Architecture](documentation/backend-architecture.md) explains the server-side processing design.
-
-## Security and privacy
-
-This is an academic prototype, not a hardened production attendance platform.
-
-- Never commit API secrets, Wi-Fi credentials, spreadsheet IDs, deployment URLs or real student records.
-- Keep the Google Sheet and Apps Script project access restricted to authorized team members.
-- Use synthetic student records and test UIDs in public demonstrations.
-- A shared secret embedded in ESP8266 firmware can be extracted from a physical device; it is prototype-level protection.
-- RFID UID validation is not clone-resistant authentication.
-- Use HTTPS with certificate validation. Do not disable TLS verification to work around connectivity problems.
-- Do not publish screenshots containing private Script Properties, student details or attendance records.
-
-## Known limitations
-
-- One reader infers IN/OUT from scan order; it cannot establish physical entry or exit direction.
-- A student who does not scan on exit has no recorded OUT event.
-- The backend depends on Google Apps Script, Google Sheets, network availability and applicable service quotas.
-- The web app has not yet been deployed or tested through its live URL.
-- Physical wiring, electrical behavior, firmware and device integration remain unverified.
-- The prototype shared-secret model is not equivalent to strong device authentication.
-
-## Team and collaboration
-
-The repository owner retains overall project administration and merge control. Team members should be added as GitHub collaborators using their GitHub usernames.
-
-Recommended access model for this personal-account repository:
-
-- **Repository owner:** Retains owner-level control of settings, collaborators and the default branch.
-- **Project contributors:** GitHub grants collaborators pull/read and push/write access on a personal repository. They can create branches and pull requests, but they do not become repository owners.
-- **Review/merge control:** A `.github/CODEOWNERS` rule requests owner review for all changed files. To enforce this on `main`, enable branch protection that requires pull requests and code-owner approval before merging. The owner should perform the final merge.
-
-Do not share the owner account or credentials. Add the actual team names, roll numbers and GitHub handles only after the team confirms the details. If the team later needs more granular permission levels, consider moving the repository to a GitHub organization. See GitHub's [repository collaborator documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/inviting-collaborators-to-a-personal-repository).
-
-## Contribution workflow
-
-1. Discuss the change and agree on its scope.
-2. Create a focused branch from the latest `main`.
-3. Make the change and keep credentials/test data out of commits.
-4. Update the relevant documentation, decision record or test report.
-5. Open a pull request describing the change, evidence, risks and remaining work.
-6. Have the repository owner review and merge it.
-7. Update the project status only when the relevant exit criteria are met.
-
-For small documentation-only corrections, a direct commit may be acceptable at the owner's discretion. Material changes to attendance rules, data schema, API behavior or security assumptions should be reviewed before merge.
-
-## Suggested repository topics
-
-Add these in the repository's **About → Topics** field on GitHub:
-
-`rfid` `smart-attendance` `attendance-management` `esp8266` `arduino` `rc522` `iot` `google-apps-script` `google-sheets` `btech-project` `engineering-project`
-
-Topics help people discover the repository. They are separate from the README badges and do not imply a release or production certification.
-
-## License
-
-No open-source license has been selected yet. Until the team and repository owner choose one, all rights remain with the applicable copyright holders; do not assume the code is licensed for unrestricted reuse.
-
+**Never commit** `firmware/include/secrets.h`, Wi-Fi credentials, per-device bearer credentials, private TLS material, student data or real card UIDs. Provision a device in Attendly-Web and enter its one-time credential only in the ignored local secrets header.
 
 ## Dashboard website
 
-The repository includes a React + TypeScript dashboard in `web/`. It provides Overview, Live Attendance, Students, Reports, Devices and Settings views with responsive layouts and interactive preview controls.
+The project dashboard is built from `web/` and published through GitHub Pages:
 
+- [Open dashboard](https://imhamza86.github.io/RFID-Smart-Attendance-System/)
 - [Dashboard source and local setup](web/README.md)
 - [Website deployment and QA guide](documentation/website-deployment.md)
 
-**Data status:** dashboard metrics, student rows, event history and device status are illustrative preview data. The frontend is not yet connected to the Apps Script endpoint or Google Sheets. The device shared secret and private backend configuration are not included in the browser application.
+The dashboard contains illustrative preview data and local-only interactions. It is not connected to Supabase or the Apps Script prototype and must not be described as live attendance data.
+
+## Hardware safety and validation
+
+- RC522 supply is **3.3V only**; never connect VCC to 5V.
+- Confirm the exact NodeMCU and RC522 revisions before wiring.
+- Use suitable series resistors for bare LEDs.
+- Confirm LCD backpack logic levels before connecting I2C.
+- Do not drive an unknown buzzer directly from a GPIO; inspect current requirements and use a driver transistor where needed.
+- Keep common ground and verify the power budget.
+- TLS certificate validation is required. The firmware has no insecure-TLS fallback.
+
+See [hardware equipment inventory](hardware/equipment-inventory.md), [firmware architecture](documentation/firmware-architecture.md), [RFID protocol](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/RFID_PROTOCOL.md) and [project status](documentation/project-status.md).
+
+## Verified versus pending
+
+| Workstream | Evidence/status |
+|---|---|
+| Apps Script prototype logic | 5/5 synthetic smoke assertions passed; no public endpoint deployment |
+| Firmware source | Implemented in this branch |
+| Firmware compile | PlatformIO NodeMCU build passed in Firmware CI run #2 |
+| GitHub Pages workflow | Deployment job passed in run #5; clean-browser visual QA still pending |
+| Actual board and wiring | Not physically verified |
+| RC522 card reads | Not verified on physical hardware |
+| TLS root certificate | Must be configured and verified against the live endpoint |
+| Device provisioning and scan | Requires an onboarded Attendly institution and one-time device credential |
+| Hardware-in-loop attendance | Not yet performed |
+
+## Project documentation
+
+- [Project status](documentation/project-status.md)
+- [Firmware architecture](documentation/firmware-architecture.md)
+- [Firmware setup](firmware/README.md)
+- [Legacy Apps Script API contract](documentation/backend-api-contract.md)
+- [Backend deployment guide](backend/DEPLOYMENT.md)
+- [Backend smoke-test report](documentation/backend-smoke-test-report.md)
+- [Website deployment and QA](documentation/website-deployment.md)
+- [Cross-repository integration notes](documentation/web-platform-integration.md)
+
+## Security and privacy
+
+This is an academic prototype, not a security certification. RFID UIDs are cloneable identifiers, ESP8266 flash can be physically extracted, and real attendance processing must be authorized by the server. Use synthetic records for demonstrations. Keep private credentials out of Git and public screenshots.
+
+## License
+
+No open-source license has been selected. All rights remain with the applicable copyright holders until a license is added.
