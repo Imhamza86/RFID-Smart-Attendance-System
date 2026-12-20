@@ -3,7 +3,7 @@
 > **Frontend source:** `web/`  
 > **Build output:** `web/dist/`  
 > **Hosting:** GitHub Pages via GitHub Actions  
-> **Latest deployment workflow:** [run #5](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50470506469) completed successfully  
+> **Latest deployment workflow:** [run #6](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664572536) completed successfully  
 > **Expected URL:** [https://imhamza86.github.io/RFID-Smart-Attendance-System/](https://imhamza86.github.io/RFID-Smart-Attendance-System/)
 
 ## Product boundary
