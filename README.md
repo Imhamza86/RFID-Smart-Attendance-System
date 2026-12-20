@@ -7,7 +7,7 @@
 
 An academic RFID attendance project with a separate hardware/firmware repository and a companion web platform. This repository owns the ESP8266 + RC522 firmware, hardware documentation, legacy Apps Script prototype and a project dashboard preview.
 
-> **Status — 21 December 2026:** the ESP8266 firmware source has been added and the PlatformIO NodeMCU build passed in [Firmware CI run #4](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). The dashboard's GitHub Pages deployment workflow also completed successfully in [run #5](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50470506469). The physical board, TLS trust configuration, real reader scans and hardware-in-loop integration have **not** yet been verified. The legacy Apps Script backend passed 5/5 simulated smoke tests, but its public endpoint was not deployed.
+> **Status — 21 December 2026:** the ESP8266 firmware source has been added and the PlatformIO NodeMCU build passed in [Firmware CI run #4](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). The dashboard's GitHub Pages deployment workflow also completed successfully in [run #6](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664572536). The physical board, TLS trust configuration, real reader scans and hardware-in-loop integration have **not** yet been verified. The legacy Apps Script backend passed 5/5 simulated smoke tests, but its public endpoint was not deployed.
 
 ## Two separate repositories, one project
 
@@ -99,7 +99,7 @@ See [hardware equipment inventory](hardware/equipment-inventory.md), [firmware a
 | Apps Script prototype logic | 5/5 synthetic smoke assertions passed; no public endpoint deployment |
 | Firmware source | Implemented in this branch |
 | Firmware compile | PlatformIO NodeMCU build passed in Firmware CI run #4 |
-| GitHub Pages workflow | Deployment job passed in run #5; clean-browser visual QA still pending |
+| GitHub Pages workflow | Deployment job passed in run #6; clean-browser visual QA still pending |
 | Actual board and wiring | Not physically verified |
 | RC522 card reads | Not verified on physical hardware |
 | TLS root certificate | Must be configured and verified against the live endpoint |
