@@ -14,7 +14,7 @@ This firmware targets a NodeMCU ESP8266 + RC522 reader and sends scans to the **
 - Displays success only for server-confirmed `RECORDED_IN` / `RECORDED_OUT` responses.
 - Uses the green D0 output for confirmed success and the NodeMCU onboard LED for rejection/uncertain feedback. A buzzer is intentionally not driven until its type, current and safe driver circuit are confirmed.
 
-The firmware is implemented in source. It is not considered build-verified until the Firmware CI job passes, and it is not hardware-verified until flashed and tested on the actual board.
+The firmware is implemented and **build-verified** by [Firmware CI run #4](https://github.com/Imhamza86/RFID-Smart-Attendance-System/actions/runs/50664007176). This proves the NodeMCU target compiles; it is not hardware-verified until flashed and tested on the actual board.
 
 ## Build
 
@@ -39,7 +39,7 @@ The CI workflow performs the same compile using pinned PlatformIO and library ve
 
 ## Pin map
 
-The current source uses the proposed mapping documented in [RFID protocol](../documentation/RFID_PROTOCOL.md):
+The current source uses the proposed mapping documented in [Attendly-Web RFID protocol](https://github.com/Imhamza86/Attendly-Web/blob/main/docs/RFID_PROTOCOL.md):
 
 | Signal | NodeMCU pin |
 |---|---|

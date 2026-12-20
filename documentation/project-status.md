@@ -42,10 +42,10 @@ The original Apps Script backend remains a legacy prototype. Its 5/5 simulated s
 - [x] Google Sheets Students and Attendance tabs created and headers checked.
 - [x] Five synthetic Apps Script smoke scenarios passed (first IN, idempotent retry, OUT, daily limit and unknown card).
 - [x] React/Vite project dashboard implemented under `web/`.
-- [x] GitHub Actions dashboard build and Pages deployment workflow completed successfully in run #5.
+- [x] GitHub Actions dashboard build and Pages deployment workflow completed successfully in run #6.
 - [x] ESP8266 PlatformIO project created with pinned toolchain and library versions.
 - [x] Firmware source implements RC522 UID capture, UUID idempotency, NTP timestamp, per-device bearer authentication, TLS trust-anchor requirement, bounded retries and server-confirmed feedback.
-- [x] Firmware CI compiled the NodeMCU target successfully in run #2.
+- [x] Firmware CI compiled the NodeMCU target successfully in run #4.
 - [x] README and API docs distinguish the hardware repository from Attendly-Web and label Apps Script v1 as legacy.
 
 ## 4. Current firmware contract
